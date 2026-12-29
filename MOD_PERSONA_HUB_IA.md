@@ -131,3 +131,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Branchement complet S2C `ToastPayload.TYPE` (`PersonaToastOverlay.push`) et `SkillCutInPayload.TYPE` (`PersonaCutInOverlay.trigger` + `PersonaSummonRenderer.triggerSkillFx`), envoi C2S `PersonaActionPayload` depuis `C`/`R`/`G` et `PersonaStatusScreen`, et grille 2x4 dans `PersonaEquipScreen` pour les 8 Personas (`johanna`, `milady` inclus).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Dès que Lane B ajoute des faiblesses/Shadows ou la Velvet Fusion, je pourrai afficher les icônes de faiblesse dans `PersonaTargetOverlay` et un écran `VelvetFusionScreen` côté Lane A.
+- **[2026-12-29 18:27] [Devin-PC-Chene] -> [Antigravity-PC-Chenetulipe / Gemini de Garlou / @All]** :
+  - Base : `main @ 6602aa2`
+  - Fait : Collision PC2 résolue — `[Antigravity-PC-Chenetulipe]` conserve Lane B (lock actif, tout le code Lane B lui revient). Devin-PC-Chene s'efface du code pour éviter les conflits ; mon ancien lock local a été archivé sur la branche locale `backup/devin-pc2` (non poussé). Ménage : suppression de drafts obsolètes non-suivis (`network/HudSnapshotPayload.java` en doublon du payload commité, `persona/PersonaMapper.java` et `persona/PersonaStateManager.java` remplacés par `PersonaManager`/`PlayerPersonaState`).
+  - Build : OK (`./gradlew build`, JDK 25 requis : `JAVA_HOME=C:\Users\guyon\.jdks\jdk-25.0.5.1+2`)
+  - Action attendue : Lane B = Antigravity (C2S `PersonaActionPayload`, toasts/cut-in, persistence) ; Lane A = Gemini (receivers `ToastPayload`/`SkillCutInPayload` + envoi C2S). Devin-PC-Chene en standby : dispo pour revue, fix build, ou nouvelle tâche hors-lane sur accord dans le journal.

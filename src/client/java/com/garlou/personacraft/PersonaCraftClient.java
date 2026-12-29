@@ -4,8 +4,10 @@ import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.entity.ShadowRegistry;
+import com.garlou.personacraft.item.PersonaMaskItem;
 import com.garlou.personacraft.persona.HudSnapshotPayload;
 import com.garlou.personacraft.persona.PersonaActionPayload;
+import com.garlou.personacraft.persona.PersonaItems;
 import com.garlou.personacraft.persona.SkillCutInPayload;
 import com.garlou.personacraft.persona.ToastPayload;
 import com.garlou.personacraft.renderer.PersonaSummonRenderer;
@@ -19,6 +21,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -57,6 +60,20 @@ public class PersonaCraftClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ShadowRegistry.SHADOW_BERITH, ShadowEntityRenderer::new);
 		EntityRendererRegistry.register(ShadowRegistry.SHADOW_AIGLE, ShadowEntityRenderer::new);
 		EntityRendererRegistry.register(ShadowRegistry.SHADOW_BLACK, ShadowEntityRenderer::new);
+
+		ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipType, lines) -> {
+			if (stack.is(PersonaItems.PHANTOM_MASK)) {
+				lines.add(net.minecraft.network.chat.Component.literal("§9Right-click to Summon/Dismiss Persona & restore SP"));
+			} else if (stack.is(PersonaItems.VELVET_SP_DROP)) {
+				lines.add(net.minecraft.network.chat.Component.literal("§bRestores HP & SP in combat"));
+			} else if (stack.is(PersonaItems.VELVET_SKILL_CARD)) {
+				lines.add(net.minecraft.network.chat.Component.literal("§6Grants +100 Persona EXP on use"));
+			} else if (stack.is(PersonaItems.VELVET_KEY)) {
+				lines.add(net.minecraft.network.chat.Component.literal("§dRight-click to start a Velvet Challenge Trial"));
+			} else if (stack.getItem() instanceof PersonaMaskItem mask) {
+				lines.add(net.minecraft.network.chat.Component.literal("§ePersona Mask: §f" + mask.getPersonaId().toUpperCase()));
+			}
+		});
 
 		ClientPlayNetworking.registerGlobalReceiver(HudSnapshotPayload.TYPE, (payload, context) ->
 			context.client().execute(() -> handleLiveSnapshot(context.client(), payload.snapshot()))

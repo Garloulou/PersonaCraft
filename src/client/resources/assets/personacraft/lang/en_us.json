@@ -22,5 +22,15 @@
   "screen.personacraft.status.empty": "No active Persona bound yet.",
   "screen.personacraft.compendium.title": "Velvet Compendium",
   "screen.personacraft.equip.title": "Switch Persona",
-  "screen.personacraft.fusion.title": "Velvet Fusion"
+  "screen.personacraft.fusion.title": "Velvet Fusion",
+  "advancement.personacraft.root.title": "PersonaCraft: The Velvet Room",
+  "advancement.personacraft.root.description": "Awaken your inner Persona and face the Shadows",
+  "advancement.personacraft.phantom_mask.title": "Thou Art I...",
+  "advancement.personacraft.phantom_mask.description": "Obtain a Phantom Mask to awaken your Persona",
+  "advancement.personacraft.velvet_drop.title": "Velvet Sustenance",
+  "advancement.personacraft.velvet_drop.description": "Obtain a Velvet SP Drop from Shadows or crafting",
+  "advancement.personacraft.skill_card.title": "Arcana Inscription",
+  "advancement.personacraft.skill_card.description": "Obtain a Velvet Skill Card to empower your Persona",
+  "advancement.personacraft.velvet_key.title": "Master of the Velvet Room",
+  "advancement.personacraft.velvet_key.description": "Forge or obtain the Velvet Key"
 }

@@ -22,5 +22,15 @@
   "screen.personacraft.status.empty": "Aucun Persona actif pour le moment.",
   "screen.personacraft.compendium.title": "Compendium Velvet",
   "screen.personacraft.equip.title": "Changer de Persona",
-  "screen.personacraft.fusion.title": "Fusion Velvet"
+  "screen.personacraft.fusion.title": "Fusion Velvet",
+  "advancement.personacraft.root.title": "PersonaCraft : La Chambre de Velours",
+  "advancement.personacraft.root.description": "Éveille ton Persona intérieur et affronte les Ombres",
+  "advancement.personacraft.phantom_mask.title": "Tu es moi...",
+  "advancement.personacraft.phantom_mask.description": "Obtiens un Masque Fantôme pour éveiller ton Persona",
+  "advancement.personacraft.velvet_drop.title": "Subsistance de Velours",
+  "advancement.personacraft.velvet_drop.description": "Obtiens une Goutte SP Velvet en battant des Ombres ou par craft",
+  "advancement.personacraft.skill_card.title": "Inscription d'Arcane",
+  "advancement.personacraft.skill_card.description": "Obtiens une Carte Skill Velvet pour renforcer ton Persona",
+  "advancement.personacraft.velvet_key.title": "Maître de la Chambre de Velours",
+  "advancement.personacraft.velvet_key.description": "Forgee ou obtiens la Clé Velvet"
 }

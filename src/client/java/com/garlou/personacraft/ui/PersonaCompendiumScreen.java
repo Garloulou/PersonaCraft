@@ -58,17 +58,21 @@ public class PersonaCompendiumScreen extends Screen {
 			guiGraphics.drawString(this.font, elements[i].name(), ex + 9, ey + 1, 0xFFE2E8F0, false);
 		}
 
-		// Arcana section (3 columns)
-		int arcanaTitleY = cardTop + 104;
+		// Arcana section (4 columns)
+		int arcanaTitleY = cardTop + 102;
 		guiGraphics.drawString(this.font, "MAJOR ARCANA (22)", cardLeft + 14, arcanaTitleY, 0xFF38BDF8, false);
 		Arcana[] arcanas = Arcana.values();
 		for (int i = 0; i < arcanas.length; i++) {
 			int col = i % 4;
 			int row = i / 4;
 			int ax = cardLeft + 14 + col * 78;
-			int ay = arcanaTitleY + 13 + row * 11;
+			int ay = arcanaTitleY + 12 + row * 10;
 			guiGraphics.drawString(this.font, arcanas[i].name(), ax, ay, 0xFF94A3B8, false);
 		}
+
+		// Technicals & Controls quick reference
+		guiGraphics.drawString(this.font, "TECH: FIRE->NUCLEAR | GLOW/LEV->PSYCHIC", cardLeft + 14, cardTop + CARD_H - 26, 0xFFFACC15, false);
+		guiGraphics.drawString(this.font, "[G] Summon [R] Skill [C] Cast [X] AllOut [B] Baton", cardLeft + 14, cardTop + CARD_H - 16, 0xFF64748B, false);
 
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 	}

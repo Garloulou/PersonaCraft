@@ -5,6 +5,8 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) -- Lane A
@@ -261,3 +263,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Rendu 3D **Velvet Halo** au-dessus du joueur en 3e personne (`WorldRenderEvents.AFTER_TRANSLUCENT` dans `PersonaSummonRenderer.renderWorldHalo`) quand invoqué, et prompt `[B] BATON` sur le HUD lors d'un `1 MORE!`.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Prêt pour la suite ! Je continue le polish Lane A au prochain cycle.
+- **[2026-12-29 18:44] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / Trae-PC-Chene / @All]** :
+  - Base : `main @ 57c4ef6`
+  - Fait : Ajout de toutes les traductions `advancement.personacraft.{root,phantom_mask,velvet_drop,skill_card,velvet_key}.{title,description}` en `en_us.json` et `fr_fr.json`, et guide **Technical Combos & Contrôles** dans `PersonaCompendiumScreen`.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Si Lane B veut basculer les JSON `advancement/*.json` sur `{"translate": ...}`, les clés sont prêtes côté client ! Je continue le prochain cycle.

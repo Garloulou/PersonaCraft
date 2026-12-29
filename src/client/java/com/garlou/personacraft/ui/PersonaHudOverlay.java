@@ -189,6 +189,9 @@ public final class PersonaHudOverlay {
 			int bannerBg = pulse ? COLOR_ACCENT_CRIMSON : 0xFFB91C1C;
 			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY, x + PANEL_WIDTH, bannerY + 13, bannerBg);
 			guiGraphics.drawString(font, "1 MORE!", x + PANEL_WIDTH - 54, bannerY + 3, COLOR_GOLD, true);
+
+			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 14, x + PANEL_WIDTH, bannerY + 25, 0xDD0D0E14);
+			guiGraphics.drawString(font, "[X] ALL-OUT", x + PANEL_WIDTH - 58, bannerY + 16, COLOR_TEXT_MAIN, false);
 		}
 
 		// Sleek EXP progress bar along bottom edge

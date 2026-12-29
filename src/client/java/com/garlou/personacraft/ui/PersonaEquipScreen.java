@@ -1,10 +1,13 @@
 package com.garlou.personacraft.ui;
 
 import com.garlou.personacraft.persona.Persona;
+import com.garlou.personacraft.persona.PersonaManagePayload;
+import com.garlou.personacraft.persona.PersonaManagePayload.Mode;
 import com.garlou.personacraft.persona.PersonaRegistry;
 import com.garlou.personacraft.persona.Skill;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -95,7 +98,9 @@ public class PersonaEquipScreen extends Screen {
 				int cellY = cardTop + 32 + row * (ROW_H + 4);
 				if (mouseX >= cellX && mouseX <= cellX + COL_W && mouseY >= cellY && mouseY <= cellY + ROW_H) {
 					Persona chosen = personas.get(i);
-					if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
+					if (ClientPlayNetworking.canSend(PersonaManagePayload.TYPE)) {
+						ClientPlayNetworking.send(new PersonaManagePayload(Mode.EQUIP, chosen.id(), ""));
+					} else if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
 						this.minecraft.player.connection.sendCommand("persona equip " + chosen.id());
 					} else {
 						PersonaHudOverlay.setDemoPersona(chosen);

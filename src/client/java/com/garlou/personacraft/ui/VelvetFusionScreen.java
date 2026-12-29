@@ -3,9 +3,12 @@ package com.garlou.personacraft.ui;
 import com.garlou.personacraft.persona.Persona;
 import com.garlou.personacraft.persona.PersonaFusionRegistry;
 import com.garlou.personacraft.persona.PersonaFusionRegistry.FusionRecipe;
+import com.garlou.personacraft.persona.PersonaManagePayload;
+import com.garlou.personacraft.persona.PersonaManagePayload.Mode;
 import com.garlou.personacraft.persona.PersonaRegistry;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -82,7 +85,9 @@ public class VelvetFusionScreen extends Screen {
 			for (int i = 0; i < Math.min(recipes.size(), 6); i++) {
 				if (mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 2 && mouseY <= rowY + 18) {
 					FusionRecipe recipe = recipes.get(i);
-					if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
+					if (ClientPlayNetworking.canSend(PersonaManagePayload.TYPE)) {
+						ClientPlayNetworking.send(new PersonaManagePayload(Mode.FUSE, recipe.firstId(), recipe.secondId()));
+					} else if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
 						this.minecraft.player.connection.sendCommand("persona fuse " + recipe.firstId() + " " + recipe.secondId());
 					} else {
 						PersonaRegistry.get(recipe.resultId()).ifPresent(result -> {

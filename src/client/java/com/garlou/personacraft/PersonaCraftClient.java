@@ -37,6 +37,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 	private static KeyMapping toggleSummonKey;
 	private static KeyMapping openStatusMenuKey;
 	private static KeyMapping castSkillKey;
+	private static KeyMapping allOutAttackKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -45,6 +46,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 		toggleSummonKey = registerKey("key.personacraft.summon_preview", GLFW.GLFW_KEY_G);
 		openStatusMenuKey = registerKey("key.personacraft.open_menu", GLFW.GLFW_KEY_P);
 		castSkillKey = registerKey("key.personacraft.cast_skill", GLFW.GLFW_KEY_C);
+		allOutAttackKey = registerKey("key.personacraft.all_out_attack", GLFW.GLFW_KEY_X);
 
 		ClientPlayNetworking.registerGlobalReceiver(HudSnapshotPayload.TYPE, (payload, context) ->
 			context.client().execute(() -> handleLiveSnapshot(context.client(), payload.snapshot()))
@@ -91,6 +93,9 @@ public class PersonaCraftClient implements ClientModInitializer {
 			}
 			while (castSkillKey.consumeClick()) {
 				handleCastSkill(client);
+			}
+			while (allOutAttackKey.consumeClick()) {
+				handleAllOutAttack(client);
 			}
 			PersonaSummonRenderer.tick(client);
 		});
@@ -173,6 +178,22 @@ public class PersonaCraftClient implements ClientModInitializer {
 		PersonaCutInOverlay.trigger(snapshot.activePersona(), skill);
 		PersonaSummonRenderer.triggerSkillFx(client, skill.element());
 		playUiSound(client, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.35f);
+	}
+
+	private static void handleAllOutAttack(Minecraft client) {
+		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
+		if (snapshot.oneMoreTicks() <= 0) {
+			PersonaToastOverlay.push("ALL-OUT ATTACK", "Hit a Weakness (1 MORE!) first", 0xFF94A3B8);
+			playUiSound(client, SoundEvents.UI_BUTTON_CLICK.value(), 0.7f);
+			return;
+		}
+		PersonaCutInOverlay.triggerAllOutAttack(snapshot.activePersona());
+		playUiSound(client, SoundEvents.GENERIC_EXPLODE.value(), 1.1f);
+		if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+			ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.ALL_OUT_ATTACK, 0));
+		} else {
+			PersonaToastOverlay.push("ALL-OUT ATTACK!", "Preview Finisher", 0xFFE63946);
+		}
 	}
 
 	private static KeyMapping registerKey(String translationKey, int keyCode) {

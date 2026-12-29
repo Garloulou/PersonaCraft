@@ -31,6 +31,13 @@ public final class PersonaCutInOverlay {
 		triggeredAtMs = System.currentTimeMillis();
 	}
 
+	public static void triggerAllOutAttack(PersonaData persona) {
+		personaLabel = persona != null ? persona.displayName().toUpperCase() : "PHANTOM THIEVES";
+		skillLabel = "ALL-OUT ATTACK!!";
+		accentColor = 0xFFE63946;
+		triggeredAtMs = System.currentTimeMillis();
+	}
+
 	public static void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.options.hideGui || mc.player == null || skillLabel.isEmpty()) {

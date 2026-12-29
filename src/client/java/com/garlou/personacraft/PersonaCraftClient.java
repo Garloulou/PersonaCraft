@@ -108,11 +108,13 @@ public class PersonaCraftClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggleHudKey.consumeClick()) {
-				if (client.player != null && client.player.isShiftKeyDown()) {
+				boolean shift = client.player != null && client.player.isShiftKeyDown();
+				if (shift) {
 					PersonaHudOverlay.toggleHudCorner();
 				} else {
 					PersonaHudOverlay.toggleHud();
 				}
+				playUiSound(client, SoundEvents.UI_BUTTON_CLICK.value(), shift ? 1.1f : 0.95f);
 			}
 			while (cycleSkillKey.consumeClick()) {
 				handleCycleSkill(client);
@@ -159,6 +161,10 @@ public class PersonaCraftClient implements ClientModInitializer {
 		if (prev.oneMoreTicks() <= 0 && next.oneMoreTicks() > 0) {
 			PersonaSummonRenderer.triggerOneMoreBurst(client);
 			playUiSound(client, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f);
+		}
+
+		if (prev.activePersona() != null && !nextPersona.id().equals(prev.activePersona().id())) {
+			playUiSound(client, SoundEvents.ENCHANTMENT_TABLE_USE, 1.25f);
 		}
 
 		if (prev.activePersona() != null && nextPersona.level() > prev.activePersona().level()) {

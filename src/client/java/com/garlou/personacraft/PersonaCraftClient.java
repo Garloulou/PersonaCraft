@@ -38,6 +38,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 	private static KeyMapping openStatusMenuKey;
 	private static KeyMapping castSkillKey;
 	private static KeyMapping allOutAttackKey;
+	private static KeyMapping batonPassKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -47,6 +48,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 		openStatusMenuKey = registerKey("key.personacraft.open_menu", GLFW.GLFW_KEY_P);
 		castSkillKey = registerKey("key.personacraft.cast_skill", GLFW.GLFW_KEY_C);
 		allOutAttackKey = registerKey("key.personacraft.all_out_attack", GLFW.GLFW_KEY_X);
+		batonPassKey = registerKey("key.personacraft.baton_pass", GLFW.GLFW_KEY_B);
 
 		ClientPlayNetworking.registerGlobalReceiver(HudSnapshotPayload.TYPE, (payload, context) ->
 			context.client().execute(() -> handleLiveSnapshot(context.client(), payload.snapshot()))
@@ -96,6 +98,9 @@ public class PersonaCraftClient implements ClientModInitializer {
 			}
 			while (allOutAttackKey.consumeClick()) {
 				handleAllOutAttack(client);
+			}
+			while (batonPassKey.consumeClick()) {
+				handleBatonPass(client);
 			}
 			PersonaSummonRenderer.tick(client);
 		});
@@ -194,6 +199,37 @@ public class PersonaCraftClient implements ClientModInitializer {
 		} else {
 			PersonaToastOverlay.push("ALL-OUT ATTACK!", "Preview Finisher", 0xFFE63946);
 		}
+	}
+
+	private static void handleBatonPass(Minecraft client) {
+		if (client.player == null || client.level == null) {
+			return;
+		}
+		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
+		if (snapshot.oneMoreTicks() <= 0) {
+			PersonaToastOverlay.push("BATON PASS", "Requires 1 MORE! state", 0xFF94A3B8);
+			playUiSound(client, SoundEvents.UI_BUTTON_CLICK.value(), 0.7f);
+			return;
+		}
+		net.minecraft.world.entity.player.Player nearest = null;
+		double bestDistSq = 24.0 * 24.0;
+		for (net.minecraft.world.entity.player.Player candidate : client.level.players()) {
+			if (candidate == client.player) {
+				continue;
+			}
+			double dSq = client.player.distanceToSqr(candidate);
+			if (dSq <= bestDistSq) {
+				bestDistSq = dSq;
+				nearest = candidate;
+			}
+		}
+		if (nearest == null) {
+			PersonaToastOverlay.push("BATON PASS", "No ally within 24m", 0xFFE63946);
+			playUiSound(client, SoundEvents.UI_BUTTON_CLICK.value(), 0.7f);
+			return;
+		}
+		client.player.connection.sendCommand("persona baton " + nearest.getGameProfile().getName());
+		playUiSound(client, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f);
 	}
 
 	private static KeyMapping registerKey(String translationKey, int keyCode) {

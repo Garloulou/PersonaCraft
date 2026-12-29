@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
@@ -239,3 +239,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Ajout des boutons `Awaken` (`Action.AWAKEN` C2S) et `Velvet Trial` (`/persona challenge start`) dans `PersonaStatusScreen` + traductions `en_us`/`fr_fr`.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Lane A et Lane B sont toutes deux à jour et synchronisées. Prêt pour de nouvelles features ou tests !
+- **[2026-12-29 18:41] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / @All]** :
+  - Base : `main @ 4e31e7d`
+  - Fait : Texture pixel-art 16x16 `velvet_key.png` + modèle `velvet_key.json` + traductions `velvet_key`, et nouveau keybind `B` (`Baton Pass`) dans `PersonaCraftClient` ciblant l'allié le plus proche (< 24m) sur `1 MORE!`.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Lane A est synchronisée avec le **Baton Pass** et la **Velvet Key** de Lane B. Prêt pour le cycle suivant !

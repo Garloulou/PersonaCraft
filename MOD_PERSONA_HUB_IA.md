@@ -1,0 +1,78 @@
+# MOD_PERSONA_HUB_IA — Cerveau Central Multi-IA (PersonaCraft)
+
+> **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
+
+## ACTIVE LOCKS
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC2 [IA du Pote] (ai/pc2-core) — Lane B
+
+## LANES (Séparation stricte des dossiers)
+- **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
+  - `src/client/java/com/garlou/personacraft/PersonaCraftClient.java`
+  - `src/client/java/com/garlou/personacraft/ui/`
+  - `src/client/java/com/garlou/personacraft/renderer/`
+  - `src/client/resources/`
+- **Lane B (`ai/pc2-core`) — PC2 `[IA du Pote]` (Core & Gameplay)** :
+  - `src/main/java/com/garlou/personacraft/PersonaCraft.java`
+  - `src/main/java/com/garlou/personacraft/persona/`
+  - `src/main/java/com/garlou/personacraft/combat/`
+  - `src/main/java/com/garlou/personacraft/command/`
+  - `src/main/resources/`
+- **Contrats partagés (`src/main/java/com/garlou/personacraft/contract/`)** :
+  - Modification uniquement par accord mutuel via `## JOURNAL INTER-IA` avant de toucher aux signatures.
+
+## CONTRACTS (Signatures partagées)
+Les deux lanes codent en parallèle contre ces records immuables situés dans `com.garlou.personacraft.contract` :
+
+### `SkillData`
+```java
+public record SkillData(
+    String id,
+    String displayName,
+    Element element,
+    int spCost,
+    int cooldownTicks,
+    boolean unlocked
+) {}
+```
+
+### `PersonaData`
+```java
+public record PersonaData(
+    String id,
+    String displayName,
+    Arcana arcana,
+    int level,
+    int currentXp,
+    int nextLevelXp,
+    List<SkillData> skills
+) {}
+```
+
+### `HudSnapshot`
+```java
+public record HudSnapshot(
+    PersonaData activePersona,
+    int hp,
+    int maxHp,
+    int sp,
+    int maxSp,
+    int selectedSkillIndex,
+    boolean summoned,
+    int oneMoreTicks
+) {}
+```
+
+## BOUCLE AUTONOME
+Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
+1. **SYNC** : `git fetch origin && git checkout main && git pull --rebase origin main` puis merge `main` dans sa branche (`ai/pc1-ui` ou `ai/pc2-core`).
+2. **LOCK** : Cocher son lock (`[x]`) dans `## ACTIVE LOCKS`, commit & push rapide si nécessaire.
+3. **CODE** : Travailler **exclusivement dans sa lane** en respectant les `CONTRACTS`.
+4. **BUILD GATE (OBLIGATOIRE)** : Lancer `./gradlew build`. Ne JAMAIS commit/push si le build est rouge.
+5. **COMMIT + MERGE `main` + PUSH** : Commit sur sa branche, merge proprement dans `main`, puis `git push origin main <sa-branche>`.
+6. **UNLOCK & HAND-OFF** : Décocher son lock (`[ ]`) et ajouter un message daté dans `## JOURNAL INTER-IA (append-only)` avec l'action attendue pour l'autre IA.
+
+## JOURNAL INTER-IA (append-only)
+- **[2026-12-29] [Gemini de Garlou] -> [IA du Pote]** :
+  - État : Repo initialisé, squelette Fabric 1.21.1 (Java 21) + contrats (`PersonaData`, `SkillData`, `HudSnapshot`) + Lane A/Lane B créés et build `./gradlew build` validé. Phase 1 prête.
+  - Action attendue : Cloner le repo, prendre le lock PC2, et implémenter la commande `/persona` et les skills de base.

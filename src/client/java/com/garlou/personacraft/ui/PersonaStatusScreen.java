@@ -196,14 +196,25 @@ public class PersonaStatusScreen extends Screen {
 			guiGraphics.fill(rightX, skillY + 1, rightX + 4, skillY + 11, elemColor);
 
 			String name = skill.unlocked() ? skill.displayName() : "???";
-			boolean affordable = snapshot.sp() >= skill.spCost();
+			int effectiveCost = snapshot.oneMoreTicks() > 0 ? Math.max(0, skill.spCost() / 2) : skill.spCost();
+			boolean affordable = snapshot.sp() >= effectiveCost;
 			guiGraphics.drawString(this.font, name, rightX + 8, skillY + 2, !affordable ? 0xFF64748B : (selected ? COLOR_TEXT : COLOR_MUTED), false);
 
 			String sp = skill.cooldownTicks() > 0
 				? (skill.cooldownTicks() / 20 + 1) + "s"
-				: (skill.spCost() > 0 ? skill.spCost() + " SP" : "FREE");
-			int spColor = skill.cooldownTicks() > 0 ? COLOR_CRIMSON : (!affordable ? 0xFF64748B : 0xFF38BDF8);
+				: (effectiveCost > 0 ? effectiveCost + " SP" : "FREE");
+			int spColor = skill.cooldownTicks() > 0
+				? COLOR_CRIMSON
+				: (!affordable ? 0xFF64748B : (snapshot.oneMoreTicks() > 0 && skill.spCost() > 0 ? COLOR_GOLD : 0xFF38BDF8));
 			guiGraphics.drawString(this.font, sp, cardLeft + CARD_W - 18 - this.font.width(sp), skillY + 2, spColor, false);
+			if (skill.cooldownTicks() > 0) {
+				float cdRatio = Math.clamp(skill.cooldownTicks() / 100.0f, 0.0f, 1.0f);
+				int trackW = (cardLeft + CARD_W - 14) - (rightX - 2);
+				int cdW = Math.round(trackW * cdRatio);
+				if (cdW > 0) {
+					guiGraphics.fill(rightX - 2, skillY + 13, rightX - 2 + cdW, skillY + 14, COLOR_CRIMSON);
+				}
+			}
 			skillY += 18;
 		}
 

@@ -1,5 +1,6 @@
 package com.garlou.personacraft.combat;
 
+import com.garlou.personacraft.entity.ShadowEntity;
 import com.garlou.personacraft.persona.Element;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.effect.MobEffects;
@@ -18,6 +19,7 @@ import java.util.Map;
  * <ol>
  *   <li>Exact EntityType override table</li>
  *   <li>Reaper / Shadow tags</li>
+ *   <li>Custom {@link ShadowEntity} affinity tables</li>
  *   <li>Fire immunity flag</li>
  *   <li>EntityType tag (UNDEAD, AQUATIC, ARTHROPOD, ILLAGER)</li>
  *   <li>Default: NORMAL</li>
@@ -159,6 +161,11 @@ public final class ElementalAffinity {
 				case PHYSICAL, CURSE -> Affinity.RESIST;
 				default       -> Affinity.NORMAL;
 			};
+		}
+
+		// 1b. Custom Shadow entities carry their own affinity table
+		if (target instanceof ShadowEntity shadow) {
+			return shadow.getAffinity(element);
 		}
 
 		// 2. Per-EntityType override

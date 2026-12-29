@@ -192,6 +192,9 @@ public final class PersonaHudOverlay {
 
 			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 14, x + PANEL_WIDTH, bannerY + 25, 0xDD0D0E14);
 			guiGraphics.drawString(font, "[X] ALL-OUT", x + PANEL_WIDTH - 58, bannerY + 16, COLOR_TEXT_MAIN, false);
+
+			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 26, x + PANEL_WIDTH, bannerY + 37, 0xDD0D0E14);
+			guiGraphics.drawString(font, "[B] BATON", x + PANEL_WIDTH - 58, bannerY + 28, COLOR_ACCENT_VELVET, false);
 		}
 
 		// Sleek EXP progress bar along bottom edge

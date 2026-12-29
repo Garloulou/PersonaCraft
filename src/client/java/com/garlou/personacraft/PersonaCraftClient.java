@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
@@ -77,6 +78,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 			PersonaToastOverlay.render(guiGraphics, deltaTracker);
 			PersonaCutInOverlay.render(guiGraphics, deltaTracker);
 		});
+		WorldRenderEvents.AFTER_TRANSLUCENT.register(PersonaSummonRenderer::renderWorldHalo);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggleHudKey.consumeClick()) {

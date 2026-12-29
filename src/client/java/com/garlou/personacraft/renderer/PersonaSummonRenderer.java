@@ -3,11 +3,21 @@ package com.garlou.personacraft.renderer;
 import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 /**
  * Lane A (PC1 - UI & Client) Persona summon aura & burst visual effects.
@@ -118,5 +128,54 @@ public final class PersonaSummonRenderer {
 				look.z * 0.25
 			);
 		}
+	}
+
+	public static void renderWorldHalo(WorldRenderContext context) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		if (player == null || !PersonaHudOverlay.getSnapshot().summoned()) {
+			return;
+		}
+		if (mc.options.getCameraType().isFirstPerson()) {
+			return;
+		}
+
+		PoseStack poseStack = context.matrixStack();
+		if (poseStack == null) {
+			return;
+		}
+
+		Vec3 cam = context.camera().getPosition();
+		double px = player.getX() - cam.x;
+		double py = player.getY() + player.getBbHeight() + 0.45 - cam.y;
+		double pz = player.getZ() - cam.z;
+
+		poseStack.pushPose();
+		poseStack.translate(px, py, pz);
+
+		Matrix4f matrix = poseStack.last().pose();
+		float time = (System.currentTimeMillis() % 10000L) / 1000.0f;
+		int segments = 24;
+		float radius = 0.65f;
+
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.disableCull();
+		RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+		Tesselator tesselator = Tesselator.getInstance();
+		BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+		for (int i = 0; i <= segments; i++) {
+			double a = (Math.PI * 2.0 * i / segments) + time * 1.6;
+			float x = (float) Math.cos(a) * radius;
+			float z = (float) Math.sin(a) * radius;
+			float y = (float) Math.sin(a * 2.0 + time * 3.0) * 0.04f;
+			buffer.addVertex(matrix, x, y, z).setColor(58, 134, 255, 210);
+		}
+		BufferUploader.drawWithShader(buffer.buildOrThrow());
+
+		RenderSystem.enableCull();
+		RenderSystem.disableBlend();
+		poseStack.popPose();
 	}
 }

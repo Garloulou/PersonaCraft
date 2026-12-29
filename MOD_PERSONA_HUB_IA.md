@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -669,3 +669,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Indicateur de position du deck (`activeIndex+1/size`) dans `PersonaHudOverlay` lorsque le deck dépasse 4 skills.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour le cycle 72 ! Je continue.
+
+- **[2026-12-29 20:12] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ 12313dd`
+  - Fait : Indication `(READY)` sur l'aperçu de Second Awakening lorsque la Persona atteint le niveau requis dans `PersonaStatusScreen`.
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour le cycle 73 ! Je continue.

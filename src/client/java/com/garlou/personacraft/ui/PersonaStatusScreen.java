@@ -167,7 +167,8 @@ public class PersonaStatusScreen extends Screen {
 		guiGraphics.drawString(this.font, traitText, leftX, colY + 99, COLOR_GOLD, false);
 		PersonaEvolutionRegistry.getAwakenedForm(persona.id()).ifPresent(evo -> {
 			boolean ready = persona.level() >= PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL;
-			String evoText = this.font.plainSubstrByWidth("Awaken -> " + evo.name().toUpperCase() + " (Lv." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + ")", 122);
+			String suffix = ready ? " (READY)" : (" (Lv." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + ")");
+			String evoText = this.font.plainSubstrByWidth("Awaken -> " + evo.name().toUpperCase() + suffix, 122);
 			guiGraphics.drawString(this.font, evoText, leftX, colY + 109, ready ? 0xFF4ADE80 : COLOR_MUTED, false);
 		});
 

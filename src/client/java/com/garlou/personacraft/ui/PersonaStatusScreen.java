@@ -163,10 +163,11 @@ public class PersonaStatusScreen extends Screen {
 
 		String stateText = snapshot.summoned() ? "STATE: SUMMONED" : "STATE: STANDBY";
 		guiGraphics.drawString(this.font, stateText, leftX, colY + 89, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
-		guiGraphics.drawString(this.font, arcanaTrait(persona.arcana()), leftX, colY + 99, COLOR_GOLD, false);
+		String traitText = this.font.plainSubstrByWidth(arcanaTrait(persona.arcana()), 122);
+		guiGraphics.drawString(this.font, traitText, leftX, colY + 99, COLOR_GOLD, false);
 		PersonaEvolutionRegistry.getAwakenedForm(persona.id()).ifPresent(evo -> {
 			boolean ready = persona.level() >= PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL;
-			String evoText = "Awaken -> " + evo.name().toUpperCase() + " (Lv." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + ")";
+			String evoText = this.font.plainSubstrByWidth("Awaken -> " + evo.name().toUpperCase() + " (Lv." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + ")", 122);
 			guiGraphics.drawString(this.font, evoText, leftX, colY + 109, ready ? 0xFF4ADE80 : COLOR_MUTED, false);
 		});
 
@@ -209,7 +210,10 @@ public class PersonaStatusScreen extends Screen {
 		if (hoveredSkill != null) {
 			final SkillData targetSkill = hoveredSkill;
 			int power = SkillRegistry.get(targetSkill.id()).map(s -> s.basePower()).orElse(0);
-			String info = targetSkill.element().name() + " • PWR " + power + " • " + targetSkill.spCost() + " SP";
+			String info = this.font.plainSubstrByWidth(
+				targetSkill.element().name() + " • PWR " + power + " • " + targetSkill.spCost() + " SP",
+				(cardLeft + CARD_W - 14) - rightX
+			);
 			guiGraphics.drawString(this.font, info, rightX, cardTop + 140, COLOR_GOLD, false);
 		}
 

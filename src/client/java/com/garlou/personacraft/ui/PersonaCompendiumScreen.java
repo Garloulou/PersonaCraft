@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Lane A (PC1 - UI & Client) Velvet Compendium showing all Elements and Arcana.
+ * Lane A (PC1 - UI & Client) Velvet Compendium showing Elements, Arcana, and Shadow Bestiary.
  */
 public class PersonaCompendiumScreen extends Screen {
 	private static final int CARD_W = 330;
@@ -17,6 +17,7 @@ public class PersonaCompendiumScreen extends Screen {
 	private final Screen parent;
 	private int cardLeft;
 	private int cardTop;
+	private boolean showBestiary = false;
 
 	public PersonaCompendiumScreen(Screen parent) {
 		super(Component.translatable("screen.personacraft.compendium.title"));
@@ -27,6 +28,15 @@ public class PersonaCompendiumScreen extends Screen {
 	protected void init() {
 		this.cardLeft = (this.width - CARD_W) / 2;
 		this.cardTop = (this.height - CARD_H) / 2;
+
+		this.addRenderableWidget(
+			Button.builder(Component.literal(this.showBestiary ? "Elements" : "Bestiary"), btn -> {
+				this.showBestiary = !this.showBestiary;
+				btn.setMessage(Component.literal(this.showBestiary ? "Elements" : "Bestiary"));
+			})
+				.bounds(cardLeft + CARD_W - 156, cardTop + CARD_H - 28, 66, 20)
+				.build()
+		);
 
 		this.addRenderableWidget(
 			Button.builder(Component.translatable("gui.back"), btn -> this.minecraft.setScreen(this.parent))
@@ -42,10 +52,26 @@ public class PersonaCompendiumScreen extends Screen {
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H, 0xEE0D0F18);
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + 4, cardTop + CARD_H, 0xFF3A86FF);
 
-		guiGraphics.drawString(this.font, "VELVET COMPENDIUM — ELEMENTS & ARCANA", cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
+		String title = this.showBestiary
+			? "VELVET COMPENDIUM — SHADOW BESTIARY"
+			: "VELVET COMPENDIUM — ELEMENTS & ARCANA";
+		guiGraphics.drawString(this.font, title, cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
-		// Elements section (3 columns x 4 rows)
+		if (this.showBestiary) {
+			renderBestiary(guiGraphics);
+		} else {
+			renderElementsAndArcana(guiGraphics);
+		}
+
+		// Technicals & Controls quick reference
+		guiGraphics.drawString(this.font, "TECH: FIRE->NUCLEAR | GLOW/LEV->PSYCHIC", cardLeft + 14, cardTop + CARD_H - 26, 0xFFFACC15, false);
+		guiGraphics.drawString(this.font, "[G] Summon [R] Skill [C] Cast [X] AllOut [B] Baton", cardLeft + 14, cardTop + CARD_H - 16, 0xFF64748B, false);
+
+		super.render(guiGraphics, mouseX, mouseY, partialTick);
+	}
+
+	private void renderElementsAndArcana(GuiGraphics guiGraphics) {
 		guiGraphics.drawString(this.font, "ELEMENTS (12)", cardLeft + 14, cardTop + 30, 0xFFFACC15, false);
 		Element[] elements = Element.values();
 		for (int i = 0; i < elements.length; i++) {
@@ -58,7 +84,6 @@ public class PersonaCompendiumScreen extends Screen {
 			guiGraphics.drawString(this.font, elements[i].name(), ex + 9, ey + 1, 0xFFE2E8F0, false);
 		}
 
-		// Arcana section (4 columns)
 		int arcanaTitleY = cardTop + 102;
 		guiGraphics.drawString(this.font, "MAJOR ARCANA (22)", cardLeft + 14, arcanaTitleY, 0xFF38BDF8, false);
 		Arcana[] arcanas = Arcana.values();
@@ -69,12 +94,28 @@ public class PersonaCompendiumScreen extends Screen {
 			int ay = arcanaTitleY + 12 + row * 10;
 			guiGraphics.drawString(this.font, arcanas[i].name(), ax, ay, 0xFF94A3B8, false);
 		}
+	}
 
-		// Technicals & Controls quick reference
-		guiGraphics.drawString(this.font, "TECH: FIRE->NUCLEAR | GLOW/LEV->PSYCHIC", cardLeft + 14, cardTop + CARD_H - 26, 0xFFFACC15, false);
-		guiGraphics.drawString(this.font, "[G] Summon [R] Skill [C] Cast [X] AllOut [B] Baton", cardLeft + 14, cardTop + CARD_H - 16, 0xFF64748B, false);
+	private void renderBestiary(GuiGraphics guiGraphics) {
+		int y = cardTop + 32;
+		drawBestiaryRow(guiGraphics, y, "SHADOW BERITH", "WEAK: ICE, BLESS | RES: FIRE | NULL: CURSE", "Drop: Arsene Mask", 0xFFE63946);
+		y += 26;
+		drawBestiaryRow(guiGraphics, y, "SHADOW AIGLE", "WEAK: ELECTRIC | RES: WIND | NULL: PHYS", "Drop: Pixie Mask", 0xFF4ADE80);
+		y += 26;
+		drawBestiaryRow(guiGraphics, y, "BLACK OOZE SHADOW", "WEAK: BLESS, PSY | ABSORB: CURSE | NULL: ELEC", "Drop: Orpheus Mask", 0xFFA855F7);
+		y += 26;
+		drawBestiaryRow(guiGraphics, y, "THE REAPER (BOSS)", "WEAK: BLESS | RES: PHYS, CURSE | 250 HP", "Drop: Mask + Cards + XP", 0xFFFACC15);
+		y += 28;
+		guiGraphics.drawString(this.font, "VANILLA TRAITS: Undead (WK Bless/Fire) • Nether (WK Ice)", cardLeft + 14, y, 0xFF94A3B8, false);
+		guiGraphics.drawString(this.font, "Aquatic (WK Electric) • Arthropods (WK Fire/Wind)", cardLeft + 14, y + 11, 0xFF94A3B8, false);
+	}
 
-		super.render(guiGraphics, mouseX, mouseY, partialTick);
+	private void drawBestiaryRow(GuiGraphics guiGraphics, int y, String title, String affinities, String drop, int accent) {
+		guiGraphics.fill(cardLeft + 14, y, cardLeft + CARD_W - 14, y + 22, 0x44181B28);
+		guiGraphics.fill(cardLeft + 14, y, cardLeft + 17, y + 22, accent);
+		guiGraphics.drawString(this.font, title, cardLeft + 22, y + 2, accent, true);
+		guiGraphics.drawString(this.font, drop, cardLeft + CARD_W - this.font.width(drop) - 18, y + 2, 0xFF38BDF8, false);
+		guiGraphics.drawString(this.font, affinities, cardLeft + 22, y + 12, 0xFFE2E8F0, false);
 	}
 
 	@Override

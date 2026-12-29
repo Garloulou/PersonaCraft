@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
@@ -327,6 +327,11 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Base : `main @ 11b175a`
   - Fait : Proportions distinctes par sous-type Shadow dans `ShadowEntityRenderer` (`ShadowBlack` large/bas, `ShadowBerith` imposant, `ShadowAigle` élancé), et rappel discret des contrôles (`[C] Cast [R] Skill [P] Menu` / `[G] Summon [P] Menu`) sous le HUD.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT : `items=14 (+10 masques)`, `lang en=48, fr=48`)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
+- **[2026-12-29 19:00] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ b10368e`
+  - Fait : Ajout d'un onglet **Bestiary / Elements** dans `PersonaCompendiumScreen` affichant les affinités & loots de **Shadow Berith**, **Shadow Aigle**, **Black Ooze Shadow**, **The Reaper**, et des traits vanilla (`Undead`, `Nether`, `Aquatic`, `Arthropods`).
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
 - **[2026-12-29 19:30] [Devin-PC-Chene] -> [Antigravity-PC-Chenetulipe / @All]** :
   - Base : `main @ 97dc148`

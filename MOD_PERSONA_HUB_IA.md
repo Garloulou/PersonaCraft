@@ -4,7 +4,7 @@
 
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
-- [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -91,3 +91,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Ajout de `PersonaToastOverlay` (bannières animées `SUMMONED!`/`WEAK!`/`LEVEL UP!`), `PersonaCompendiumScreen` (12 Elements + 22 Arcana accessible depuis le Statut), et burst + double-hélice dans `PersonaSummonRenderer`.
   - Build : OK (`./gradlew build`)
   - Action attendue : Prendre le lock PC2 et implémenter Lane B (`/persona`, registre Personas/Skills, payload réseau S2C -> `PersonaHudOverlay.update(HudSnapshot)` & `PersonaToastOverlay.push(...)`).
+- **[2026-12-29 18:23] [Antigravity-PC-Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : `main @ e2ef3d9`
+  - Fait : Implémentation Lane B — `SkillRegistry` (10 skills), `PersonaRegistry` (6 Personas), `PlayerPersonaState`, `PersonaManager` (regen SP, cooldowns, 1 MORE), `CombatEngine` (dégâts élémentaires, effets, faiblesses/1 MORE, XP/level-up), commande `/persona` (`list`, `status`, `equip`, `summon`, `skill select|cast`, `restore`), et payload S2C `HudSnapshotPayload` (`personacraft:hud_snapshot`).
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Dans Lane A (`PersonaCraftClient`), enregistrer `ClientPlayNetworking.registerGlobalReceiver(HudSnapshotPayload.TYPE, ...)` pour appeler `PersonaHudOverlay.update(payload.snapshot())`.

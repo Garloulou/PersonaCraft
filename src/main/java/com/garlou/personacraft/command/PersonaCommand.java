@@ -1,9 +1,175 @@
 package com.garlou.personacraft.command;
 
+import com.garlou.personacraft.combat.CombatEngine;
+import com.garlou.personacraft.persona.Persona;
+import com.garlou.personacraft.persona.PersonaManager;
+import com.garlou.personacraft.persona.PersonaRegistry;
+import com.garlou.personacraft.persona.PlayerPersonaState;
+import com.garlou.personacraft.persona.Skill;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
 /**
- * Lane B (PC2 - Core & Gameplay) /persona command placeholder.
+ * Lane B (PC2 - Core & Gameplay) /persona command registration.
  */
 public final class PersonaCommand {
+	private static final SuggestionProvider<CommandSourceStack> PERSONA_SUGGESTIONS = (ctx, builder) ->
+		SharedSuggestionProvider.suggest(
+			PersonaRegistry.all().stream().map(Persona::id),
+			builder
+		);
+
 	private PersonaCommand() {
+	}
+
+	public static void register() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+			registerCommands(dispatcher)
+		);
+	}
+
+	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("persona")
+			.then(Commands.literal("list")
+				.executes(ctx -> listPersonas(ctx.getSource())))
+			.then(Commands.literal("status")
+				.executes(ctx -> showStatus(ctx.getSource())))
+			.then(Commands.literal("summon")
+				.executes(ctx -> toggleSummon(ctx.getSource())))
+			.then(Commands.literal("restore")
+				.executes(ctx -> restore(ctx.getSource())))
+			.then(Commands.literal("equip")
+				.then(Commands.argument("id", StringArgumentType.word())
+					.suggests(PERSONA_SUGGESTIONS)
+					.executes(ctx -> equipPersona(ctx.getSource(), StringArgumentType.getString(ctx, "id")))))
+			.then(Commands.literal("skill")
+				.then(Commands.literal("select")
+					.then(Commands.argument("index", IntegerArgumentType.integer(0, 16))
+						.executes(ctx -> selectSkill(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "index")))))
+				.then(Commands.literal("cast")
+					.executes(ctx -> castSkill(ctx.getSource()))))
+		);
+	}
+
+	private static int listPersonas(CommandSourceStack source) {
+		source.sendSuccess(() -> Component.literal("§6[PersonaCraft] Personas disponibles :"), false);
+		for (Persona persona : PersonaRegistry.all()) {
+			source.sendSuccess(() -> Component.literal(
+				String.format("§e- %s §f(%s | %s | Lv.%d | HP %d / SP %d)",
+					persona.id(), persona.name(), persona.arcana(), persona.level(), persona.maxHp(), persona.maxSp())
+			), false);
+		}
+		return 1;
+	}
+
+	private static int showStatus(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		Persona p = state.getActivePersona();
+		source.sendSuccess(() -> Component.literal(
+			String.format("§b[PersonaCraft] %s §7(%s) §fLv.%d | XP %d/%d | HP %d/%d | SP %d/%d | Summon: %s",
+				p.name(), p.arcana(), state.getLevel(), state.getCurrentXp(), state.getNextLevelXp(),
+				state.getHp(), state.getMaxHp(), state.getSp(), state.getMaxSp(),
+				state.isSummoned() ? "§aON" : "§cOFF")
+		), false);
+		for (int i = 0; i < p.skills().size(); i++) {
+			Skill s = p.skills().get(i);
+			String prefix = (i == state.getSelectedSkillIndex()) ? "§6> " : "§7  ";
+			int idx = i;
+			source.sendSuccess(() -> Component.literal(
+				String.format("%s[%d] %s (%s, %d SP, pwr %d)", prefix, idx, s.name(), s.element(), s.spCost(), s.basePower())
+			), false);
+		}
+		PersonaManager.syncToClient(player);
+		return 1;
+	}
+
+	private static int equipPersona(CommandSourceStack source, String id) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		Persona persona = PersonaRegistry.get(id).orElse(null);
+		if (persona == null) {
+			source.sendFailure(Component.literal("§cPersona inconnue : " + id));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		state.equip(persona);
+		PersonaManager.syncToClient(player);
+		source.sendSuccess(() -> Component.literal(
+			String.format("§a[PersonaCraft] Persona équipée : §e%s §7(%s, Lv.%d)", persona.name(), persona.arcana(), persona.level())
+		), false);
+		return 1;
+	}
+
+	private static int toggleSummon(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		state.setSummoned(!state.isSummoned());
+		PersonaManager.syncToClient(player);
+		source.sendSuccess(() -> Component.literal(
+			state.isSummoned()
+				? String.format("§b[PersonaCraft] %s invoquée !", state.getActivePersona().name())
+				: String.format("§7[PersonaCraft] %s rappelée.", state.getActivePersona().name())
+		), false);
+		return 1;
+	}
+
+	private static int selectSkill(CommandSourceStack source, int index) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		state.selectSkill(index);
+		Skill selected = state.getSelectedSkill();
+		PersonaManager.syncToClient(player);
+		if (selected != null) {
+			source.sendSuccess(() -> Component.literal(
+				String.format("§e[PersonaCraft] Skill sélectionné : %s (%d SP)", selected.name(), selected.spCost())
+			), false);
+		}
+		return 1;
+	}
+
+	private static int castSkill(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		return CombatEngine.castSelectedSkill(player) ? 1 : 0;
+	}
+
+	private static int restore(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		state.restoreAll();
+		PersonaManager.syncToClient(player);
+		source.sendSuccess(() -> Component.literal("§a[PersonaCraft] HP, SP et cooldowns restaurés !"), false);
+		return 1;
 	}
 }

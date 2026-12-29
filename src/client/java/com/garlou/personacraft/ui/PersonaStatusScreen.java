@@ -3,7 +3,9 @@ package com.garlou.personacraft.ui;
 import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
+import com.garlou.personacraft.persona.PersonaActionPayload;
 import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -38,8 +40,8 @@ public class PersonaStatusScreen extends Screen {
 
 		this.addRenderableWidget(
 			Button.builder(Component.translatable("screen.personacraft.status.summon_toggle"), btn -> {
-				if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
-					this.minecraft.player.connection.sendCommand("persona summon");
+				if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.TOGGLE_SUMMON, 0));
 				} else {
 					PersonaHudOverlay.toggleDemoSummon();
 				}
@@ -153,8 +155,8 @@ public class PersonaStatusScreen extends Screen {
 				List<SkillData> skills = snapshot.activePersona().skills();
 				for (int i = 0; i < Math.min(skills.size(), 6); i++) {
 					if (mouseX >= rightX && mouseX <= cardLeft + CARD_W - 14 && mouseY >= skillY - 2 && mouseY <= skillY + 14) {
-						if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
-							this.minecraft.player.connection.sendCommand("persona skill select " + i);
+						if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+							ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.SELECT_SKILL, i));
 						} else {
 							PersonaHudOverlay.selectSkill(i);
 						}

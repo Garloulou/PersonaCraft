@@ -4,6 +4,9 @@ import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.persona.HudSnapshotPayload;
+import com.garlou.personacraft.persona.PersonaActionPayload;
+import com.garlou.personacraft.persona.SkillCutInPayload;
+import com.garlou.personacraft.persona.ToastPayload;
 import com.garlou.personacraft.renderer.PersonaSummonRenderer;
 import com.garlou.personacraft.ui.PersonaCutInOverlay;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
@@ -45,6 +48,19 @@ public class PersonaCraftClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(HudSnapshotPayload.TYPE, (payload, context) ->
 			context.client().execute(() -> handleLiveSnapshot(context.client(), payload.snapshot()))
+		);
+
+		ClientPlayNetworking.registerGlobalReceiver(ToastPayload.TYPE, (payload, context) ->
+			context.client().execute(() ->
+				PersonaToastOverlay.push(payload.title(), payload.subtitle(), payload.accentColor())
+			)
+		);
+
+		ClientPlayNetworking.registerGlobalReceiver(SkillCutInPayload.TYPE, (payload, context) ->
+			context.client().execute(() -> {
+				PersonaCutInOverlay.trigger(payload.persona(), payload.skill());
+				PersonaSummonRenderer.triggerSkillFx(context.client(), payload.skill().element());
+			})
 		);
 
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
@@ -93,31 +109,23 @@ public class PersonaCraftClient implements ClientModInitializer {
 
 		PersonaData nextPersona = next.activePersona();
 		if (!prev.summoned() && next.summoned()) {
-			PersonaToastOverlay.push("PERSONA SUMMONED!", nextPersona.displayName(), 0xFF3A86FF);
 			playUiSound(client, SoundEvents.AMETHYST_BLOCK_CHIME, 1.15f);
 		} else if (prev.summoned() && !next.summoned()) {
-			PersonaToastOverlay.push("PERSONA DISMISSED", nextPersona.displayName(), 0xFFE63946);
 			playUiSound(client, SoundEvents.AMETHYST_BLOCK_CHIME, 0.85f);
 		}
 
 		if (prev.oneMoreTicks() <= 0 && next.oneMoreTicks() > 0) {
-			PersonaToastOverlay.push("1 MORE!", "Weakness Hit!", 0xFFFACC15);
 			playUiSound(client, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f);
 		}
 
 		if (prev.activePersona() != null && nextPersona.level() > prev.activePersona().level()) {
-			PersonaToastOverlay.push("LEVEL UP!", nextPersona.displayName() + " LV." + nextPersona.level(), 0xFF4ADE80);
 			playUiSound(client, SoundEvents.PLAYER_LEVELUP, 1.1f);
 		}
 	}
 
 	private static void handleCycleSkill(Minecraft client) {
-		if (PersonaHudOverlay.isLiveData() && client.player != null) {
-			HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
-			if (snapshot.activePersona() != null && !snapshot.activePersona().skills().isEmpty()) {
-				int nextIndex = (snapshot.selectedSkillIndex() + 1) % snapshot.activePersona().skills().size();
-				client.player.connection.sendCommand("persona skill select " + nextIndex);
-			}
+		if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+			ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.CYCLE_SKILL, 0));
 		} else {
 			PersonaHudOverlay.cycleSkill();
 		}
@@ -125,8 +133,8 @@ public class PersonaCraftClient implements ClientModInitializer {
 	}
 
 	private static void handleToggleSummon(Minecraft client) {
-		if (PersonaHudOverlay.isLiveData() && client.player != null) {
-			client.player.connection.sendCommand("persona summon");
+		if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+			ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.TOGGLE_SUMMON, 0));
 			return;
 		}
 		PersonaHudOverlay.toggleDemoSummon();
@@ -142,6 +150,11 @@ public class PersonaCraftClient implements ClientModInitializer {
 	}
 
 	private static void handleCastSkill(Minecraft client) {
+		if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+			ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.CAST_SELECTED, 0));
+			playUiSound(client, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.35f);
+			return;
+		}
 		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
 		if (snapshot.activePersona() == null) {
 			return;
@@ -160,10 +173,6 @@ public class PersonaCraftClient implements ClientModInitializer {
 		PersonaCutInOverlay.trigger(snapshot.activePersona(), skill);
 		PersonaSummonRenderer.triggerSkillFx(client, skill.element());
 		playUiSound(client, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.35f);
-
-		if (PersonaHudOverlay.isLiveData() && client.player != null) {
-			client.player.connection.sendCommand("persona skill cast");
-		}
 	}
 
 	private static KeyMapping registerKey(String translationKey, int keyCode) {

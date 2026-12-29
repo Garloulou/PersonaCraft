@@ -37,6 +37,23 @@ def load_json(path):
         raise ValueError(f"{path}: JSON invalide ({exc})")
 
 
+def load_json_dupe_keys(path):
+    """-> (data, cles_dupliquees). json.load ecrase silencieusement les cles
+    repetees ; on les remonte car une fusion `union` peut en creer."""
+    dups = []
+
+    def hook(pairs):
+        seen = set()
+        for key, _ in pairs:
+            if key in seen:
+                dups.append(key)
+            seen.add(key)
+        return dict(pairs)
+
+    data = json.loads(read(path), object_pairs_hook=hook)
+    return data, sorted(set(dups))
+
+
 def listdir_names(path, suffix):
     if not os.path.isdir(path):
         return set()
@@ -46,8 +63,34 @@ def listdir_names(path, suffix):
 # --- Extracteurs de registres Java (regex ciblees, entree = 1 ligne) ---
 
 def parse_skills(root):
+    """-> [skill_id, ...] (liste : permet de detecter les doublons)."""
     src = read(os.path.join(root, PKG, "persona", "SkillRegistry.java"))
-    return set(re.findall(r'new Skill\(\s*"([a-z0-9_]+)"', src))
+    return re.findall(r'new Skill\(\s*"([a-z0-9_]+)"', src)
+
+
+def parse_skill_elements(root):
+    """-> [(skill_id, ELEMENT_CONSTANT), ...] pour verifier l'appartenance a Element."""
+    src = read(os.path.join(root, PKG, "persona", "SkillRegistry.java"))
+    return re.findall(
+        r'new Skill\(\s*"([a-z0-9_]+)",\s*"[^"]*",\s*Element\.([A-Z0-9_]+)', src
+    )
+
+
+def parse_element_values(root):
+    """-> ensemble des constantes de l'enum Element (source de verite)."""
+    src = read(os.path.join(root, PKG, "persona", "Element.java"))
+    body = re.search(r'enum\s+Element\s*\{(.*?)\}', src, re.DOTALL)
+    return set(re.findall(r'\b([A-Z][A-Z0-9_]*)\b', body.group(1))) if body else set()
+
+
+def duplicates(items):
+    """-> liste triee des valeurs apparaissant plus d'une fois."""
+    seen, dups = set(), set()
+    for it in items:
+        if it in seen:
+            dups.add(it)
+        seen.add(it)
+    return sorted(dups)
 
 
 def parse_personas(root):
@@ -70,8 +113,15 @@ def parse_fusions(root):
 
 
 def parse_items(root):
+    """-> [item_id, ...] (liste : permet de detecter les doublons)."""
     src = read(os.path.join(root, PKG, "persona", "PersonaItems.java"))
-    return set(re.findall(r'register\(\s*"([a-z0-9_]+)",\s*new ', src))
+    return re.findall(r'register\(\s*"([a-z0-9_]+)",\s*new ', src)
+
+
+def parse_persona_ids(root):
+    """-> [persona_id, ...] dans l'ordre de declaration (detection de doublons)."""
+    src = read(os.path.join(root, PKG, "persona", "PersonaRegistry.java"))
+    return re.findall(r'register\(\s*"([a-z0-9_]+)"', src)
 
 
 def parse_evolutions(root):
@@ -118,10 +168,13 @@ class Report:
 def validate(root):
     rep = Report()
 
-    skills = parse_skills(root)
+    skill_ids = parse_skills(root)
+    skills = set(skill_ids)
     personas = parse_personas(root)
+    persona_ids = parse_persona_ids(root)
     fusions = parse_fusions(root)
-    items_core = parse_items(root)
+    item_ids = parse_items(root)
+    items_core = set(item_ids)
     evolutions = parse_evolutions(root)
 
     # Garde-fous : un parsing casse ne doit JAMAIS passer pour un "tout vert"
@@ -131,6 +184,25 @@ def validate(root):
         rep.err("SkillRegistry : aucun skill detecte (regex a verifier)")
     if not items_core:
         rep.err("PersonaItems : aucun item detecte (regex a verifier)")
+
+    # 0) Doublons d'identifiants (une fusion `union` multi-IA peut en creer :
+    #    une cle/ID repete ecrase silencieusement l'original).
+    for label, ids in (
+        ("SkillRegistry", skill_ids),
+        ("PersonaRegistry", persona_ids),
+        ("PersonaItems", item_ids),
+    ):
+        for dup in duplicates(ids):
+            rep.err(f"{label} : identifiant en double '{dup}' (ecrasement silencieux)")
+
+    # 0b) Coherence des elements de skill avec l'enum Element (source de verite).
+    element_values = parse_element_values(root)
+    if not element_values:
+        rep.err("Element : enum non detectee (regex a verifier)")
+    else:
+        for sid, elem in parse_skill_elements(root):
+            if elem not in element_values:
+                rep.err(f"Skill '{sid}' : element 'Element.{elem}' absent de l'enum Element")
 
     # Items masques : enregistres dynamiquement `mask_<persona_id>` dans
     # PersonaMaskRegistry. Referencables, mais leurs assets (texture/modele) sont
@@ -143,12 +215,18 @@ def validate(root):
     tex = listdir_names(os.path.join(root, ASSETS, "textures", "item"), ".png")
     mdl = listdir_names(os.path.join(root, ASSETS, "models", "item"), ".json")
 
-    # Langue
+    # Langue (detection des cles dupliquees : merge `union` = risque reel)
     lang_dir = os.path.join(root, ASSETS, "lang")
     lang = {}
     for loc in ("en_us", "fr_fr"):
         p = os.path.join(lang_dir, loc + ".json")
-        lang[loc] = load_json(p) if os.path.isfile(p) else {}
+        if os.path.isfile(p):
+            data, dup_keys = load_json_dupe_keys(p)
+            lang[loc] = data
+            for dup in dup_keys:
+                rep.err(f"Langue {loc}.json : cle dupliquee '{dup}' (valeur ecrasee)")
+        else:
+            lang[loc] = {}
 
     # 1) Personas -> skills
     if not personas:

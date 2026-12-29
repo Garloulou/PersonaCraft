@@ -282,6 +282,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 			return;
 		}
 		client.player.connection.sendCommand("persona baton " + nearest.getGameProfile().getName());
+		PersonaToastOverlay.push("BATON PASS!", "-> " + nearest.getGameProfile().getName(), 0xFF3A86FF);
 		playUiSound(client, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f);
 	}
 

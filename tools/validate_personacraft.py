@@ -368,6 +368,21 @@ def validate(root):
     else:
         rep.warn(".gitattributes absent (fusions du hub risquees)")
 
+    # 10) Hub : board de verrouillage unique + journal present.
+    #     Un `merge=union` ne deduplique pas le markdown : deux editions divergentes
+    #     de `## ACTIVE LOCKS` laissent deux sections contradictoires (deja observe).
+    hub = os.path.join(root, "MOD_PERSONA_HUB_IA.md")
+    if os.path.isfile(hub):
+        hub_text = read(hub)
+        n_locks = len(re.findall(r'^##\s+ACTIVE LOCKS\s*$', hub_text, re.MULTILINE))
+        if n_locks > 1:
+            rep.warn(f"MOD_PERSONA_HUB_IA.md : {n_locks} sections '## ACTIVE LOCKS' "
+                     f"-> etat de verrouillage ambigu (a unifier par le swarm)")
+        if not re.search(r'^##\s+JOURNAL INTER-IA', hub_text, re.MULTILINE):
+            rep.warn("MOD_PERSONA_HUB_IA.md : section '## JOURNAL INTER-IA' introuvable")
+    else:
+        rep.info("MOD_PERSONA_HUB_IA.md absent (hub non initialise)")
+
     return rep, {
         "skills": len(skills),
         "personas": len(personas),

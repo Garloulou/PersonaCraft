@@ -53,7 +53,8 @@ public class PersonaEquipScreen extends Screen {
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H, 0xEE0D0F18);
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + 4, cardTop + CARD_H, 0xFFE63946);
 
-		guiGraphics.drawString(this.font, "SWITCH PERSONA (" + personas.size() + ")", cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
+		String headerTitle = this.title.getString().toUpperCase() + " (" + personas.size() + ")";
+		guiGraphics.drawString(this.font, headerTitle, cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
 		String activeId = PersonaHudOverlay.getSnapshot().activePersona() != null
@@ -102,7 +103,11 @@ public class PersonaEquipScreen extends Screen {
 				}
 				sb.append(hoveredPersona.skills().get(s).name());
 			}
-			guiGraphics.drawString(this.font, sb.toString(), cardLeft + 14, cardTop + CARD_H - 22, 0xFF38BDF8, false);
+			String info = this.font.plainSubstrByWidth(sb.toString(), CARD_W - 106);
+			if (info.length() < sb.length() && info.length() > 1) {
+				info = info.substring(0, info.length() - 1) + "…";
+			}
+			guiGraphics.drawString(this.font, info, cardLeft + 14, cardTop + CARD_H - 22, 0xFF38BDF8, false);
 		} else {
 			guiGraphics.drawString(this.font, "Hover a Persona to inspect stats & skills", cardLeft + 14, cardTop + CARD_H - 22, 0xFF64748B, false);
 		}

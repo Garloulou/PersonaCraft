@@ -147,11 +147,15 @@ public final class PersonaHudOverlay {
 		guiGraphics.fill(x, y, x + 3, y + panelHeight, snapshot.summoned() ? COLOR_ACCENT_VELVET : COLOR_ACCENT_CRIMSON);
 
 		// Header: Persona Name + Level + Arcana
-		String header = persona.displayName().toUpperCase();
-		guiGraphics.drawString(font, header, x + 8, y + 6, COLOR_TEXT_MAIN, true);
-
 		String lvText = "LV." + persona.level();
 		int lvWidth = font.width(lvText);
+		String rawHeader = persona.displayName().toUpperCase();
+		int maxHeaderW = PANEL_WIDTH - lvWidth - 18;
+		String header = font.plainSubstrByWidth(rawHeader, maxHeaderW);
+		if (header.length() < rawHeader.length() && header.length() > 1) {
+			header = header.substring(0, header.length() - 1) + "…";
+		}
+		guiGraphics.drawString(font, header, x + 8, y + 6, COLOR_TEXT_MAIN, true);
 		guiGraphics.drawString(font, lvText, x + PANEL_WIDTH - lvWidth - 6, y + 6, COLOR_GOLD, true);
 
 		String arcanaText = persona.arcana().name() + (snapshot.summoned() ? " • SUMMONED" : "");

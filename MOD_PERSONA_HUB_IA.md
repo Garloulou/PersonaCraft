@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -555,3 +555,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Largeur dynamique anti-chevauchement (`WEAK:` + `TECH+WK!`) dans `PersonaTargetOverlay` + badge élément/coût SP et bordure symétrique dans `PersonaCutInOverlay`.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour le cycle 53 ! Je continue.
+
+- **[2026-12-29 19:48] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ 03036ee`
+  - Fait : Titre localisé et troncature anti-chevauchement de l'aperçu dans `PersonaEquipScreen` + garde de largeur pour les noms longs dans `PersonaHudOverlay`.
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour le cycle 54 ! Je continue.

@@ -93,7 +93,13 @@ public final class PersonaTargetOverlay {
 			}
 		}
 
-		int barH = (weaknesses.isEmpty() && selectedAffTag.isEmpty()) ? 22 : 33;
+		String maskDrop = "";
+		if (target instanceof ShadowEntity shadow && shadow.getPersonaDropId() != null) {
+			maskDrop = "Drop: " + shadow.getPersonaDropId().toUpperCase() + " Mask";
+		}
+
+		boolean hasAffRow = !weaknesses.isEmpty() || !selectedAffTag.isEmpty();
+		int barH = (hasAffRow ? 33 : 22) + (maskDrop.isEmpty() ? 0 : 11);
 		Font font = mc.font;
 		int centerX = guiGraphics.guiWidth() / 2;
 		int x = centerX - (BAR_W / 2);
@@ -138,6 +144,10 @@ public final class PersonaTargetOverlay {
 		if (!selectedAffTag.isEmpty()) {
 			int wy = y + 22;
 			guiGraphics.drawString(font, selectedAffTag, x + BAR_W - font.width(selectedAffTag) - 5, wy, selectedAffColor, true);
+		}
+		if (!maskDrop.isEmpty()) {
+			int dy = y + (hasAffRow ? 33 : 22);
+			guiGraphics.drawString(font, maskDrop, x + 7, dy, 0xFF38BDF8, false);
 		}
 	}
 

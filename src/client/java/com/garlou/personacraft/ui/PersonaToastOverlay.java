@@ -58,6 +58,12 @@ public final class PersonaToastOverlay {
 		guiGraphics.fill(x, y, x + 4, y + BOX_HEIGHT, activeAccent);
 		guiGraphics.fill(x + boxWidth - 2, y, x + boxWidth, y + BOX_HEIGHT, activeAccent);
 
+		float remainingRatio = Math.clamp(1.0f - ((float) elapsed / DURATION_MS), 0.0f, 1.0f);
+		int progressW = Math.round((boxWidth - 6) * remainingRatio);
+		if (progressW > 0) {
+			guiGraphics.fill(x + 4, y + BOX_HEIGHT - 2, x + 4 + progressW, y + BOX_HEIGHT, activeAccent);
+		}
+
 		guiGraphics.drawString(font, activeTitle, x + 10, y + 5, 0xFFFACC15, true);
 		if (!activeSubtitle.isEmpty()) {
 			guiGraphics.drawString(font, activeSubtitle, x + 10, y + 16, 0xFFE2E8F0, false);

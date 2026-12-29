@@ -3,11 +3,13 @@ package com.garlou.personacraft;
 import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
+import com.garlou.personacraft.entity.ShadowRegistry;
 import com.garlou.personacraft.persona.HudSnapshotPayload;
 import com.garlou.personacraft.persona.PersonaActionPayload;
 import com.garlou.personacraft.persona.SkillCutInPayload;
 import com.garlou.personacraft.persona.ToastPayload;
 import com.garlou.personacraft.renderer.PersonaSummonRenderer;
+import com.garlou.personacraft.renderer.ShadowEntityRenderer;
 import com.garlou.personacraft.ui.PersonaCutInOverlay;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
 import com.garlou.personacraft.ui.PersonaStatusScreen;
@@ -20,6 +22,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
@@ -50,6 +53,10 @@ public class PersonaCraftClient implements ClientModInitializer {
 		castSkillKey = registerKey("key.personacraft.cast_skill", GLFW.GLFW_KEY_C);
 		allOutAttackKey = registerKey("key.personacraft.all_out_attack", GLFW.GLFW_KEY_X);
 		batonPassKey = registerKey("key.personacraft.baton_pass", GLFW.GLFW_KEY_B);
+
+		EntityRendererRegistry.register(ShadowRegistry.SHADOW_BERITH, ShadowEntityRenderer::new);
+		EntityRendererRegistry.register(ShadowRegistry.SHADOW_AIGLE, ShadowEntityRenderer::new);
+		EntityRendererRegistry.register(ShadowRegistry.SHADOW_BLACK, ShadowEntityRenderer::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(HudSnapshotPayload.TYPE, (payload, context) ->
 			context.client().execute(() -> handleLiveSnapshot(context.client(), payload.snapshot()))

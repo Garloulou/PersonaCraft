@@ -78,6 +78,12 @@ public final class PersonaTargetOverlay {
 			} else if (aff == Affinity.NULL) {
 				selectedAffTag = "NULL!";
 				selectedAffColor = 0xFFE63946;
+			} else if (aff == Affinity.REPEL) {
+				selectedAffTag = "REPEL!";
+				selectedAffColor = 0xFFF472B6;
+			} else if (aff == Affinity.ABSORB) {
+				selectedAffTag = "ABSORB";
+				selectedAffColor = 0xFF4ADE80;
 			}
 		}
 

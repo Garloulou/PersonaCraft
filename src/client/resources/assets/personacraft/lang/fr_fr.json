@@ -33,5 +33,15 @@
   "advancement.personacraft.skill_card.title": "Inscription d'Arcane",
   "advancement.personacraft.skill_card.description": "Obtiens une Carte Skill Velvet pour renforcer ton Persona",
   "advancement.personacraft.velvet_key.title": "Maître de la Chambre de Velours",
-  "advancement.personacraft.velvet_key.description": "Forgee ou obtiens la Clé Velvet"
+  "advancement.personacraft.velvet_key.description": "Forgee ou obtiens la Clé Velvet",
+  "item.personacraft.mask_arsene": "Masque d'Arsène",
+  "item.personacraft.mask_pixie": "Masque de Pixie",
+  "item.personacraft.mask_jack_frost": "Masque de Jack Frost",
+  "item.personacraft.mask_orpheus": "Masque d'Orpheus",
+  "item.personacraft.mask_izanagi": "Masque d'Izanagi",
+  "item.personacraft.mask_satanael": "Masque de Satanael",
+  "item.personacraft.mask_johanna": "Masque de Johanna",
+  "item.personacraft.mask_milady": "Masque de Milady",
+  "item.personacraft.mask_alice": "Masque d'Alice",
+  "item.personacraft.mask_yoshitsune": "Masque de Yoshitsune"
 }

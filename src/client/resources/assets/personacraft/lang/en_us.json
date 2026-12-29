@@ -33,5 +33,15 @@
   "advancement.personacraft.skill_card.title": "Arcana Inscription",
   "advancement.personacraft.skill_card.description": "Obtain a Velvet Skill Card to empower your Persona",
   "advancement.personacraft.velvet_key.title": "Master of the Velvet Room",
-  "advancement.personacraft.velvet_key.description": "Forge or obtain the Velvet Key"
+  "advancement.personacraft.velvet_key.description": "Forge or obtain the Velvet Key",
+  "item.personacraft.mask_arsene": "Arsene Mask",
+  "item.personacraft.mask_pixie": "Pixie Mask",
+  "item.personacraft.mask_jack_frost": "Jack Frost Mask",
+  "item.personacraft.mask_orpheus": "Orpheus Mask",
+  "item.personacraft.mask_izanagi": "Izanagi Mask",
+  "item.personacraft.mask_satanael": "Satanael Mask",
+  "item.personacraft.mask_johanna": "Johanna Mask",
+  "item.personacraft.mask_milady": "Milady Mask",
+  "item.personacraft.mask_alice": "Alice Mask",
+  "item.personacraft.mask_yoshitsune": "Yoshitsune Mask"
 }

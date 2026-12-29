@@ -8,21 +8,32 @@ import com.garlou.personacraft.entity.ShadowEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Lane A (PC1 - UI & Client) renderer for custom Shadow entities with subtype proportions.
+ * Lane A (PC1 - UI & Client) renderer for custom Shadow entities with subtype proportions and glowing eyes.
  */
 public class ShadowEntityRenderer extends HumanoidMobRenderer<ShadowEntity, HumanoidModel<ShadowEntity>> {
 	private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
 		PersonaCraft.MOD_ID,
 		"textures/entity/shadow_entity.png"
 	);
+	private static final RenderType EYES_TYPE = RenderType.eyes(
+		ResourceLocation.fromNamespaceAndPath(PersonaCraft.MOD_ID, "textures/entity/shadow_entity_eyes.png")
+	);
 
 	public ShadowEntityRenderer(EntityRendererProvider.Context context) {
 		super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.5f);
+		this.addLayer(new EyesLayer<>(this) {
+			@Override
+			public RenderType renderType() {
+				return EYES_TYPE;
+			}
+		});
 	}
 
 	@Override

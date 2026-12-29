@@ -174,4 +174,26 @@ public final class PersonaTargetOverlay {
 		}
 		return null;
 	}
+
+	public static int affinityRgb(LivingEntity target, HudSnapshot snapshot) {
+		if (target == null || snapshot == null || snapshot.activePersona() == null || snapshot.activePersona().skills().isEmpty()) {
+			return 0xFF3A86FF;
+		}
+		int idx = Math.clamp(snapshot.selectedSkillIndex(), 0, snapshot.activePersona().skills().size() - 1);
+		Element elem = snapshot.activePersona().skills().get(idx).element();
+		boolean isReaper = target.hasCustomName() && target.getCustomName().getString().contains("Reaper");
+		Affinity aff = isReaper && elem == Element.BLESS
+			? Affinity.WEAK
+			: ((target instanceof ShadowEntity shadow)
+				? shadow.getAffinity(elem)
+				: ElementalAffinity.evaluate(target, elem));
+		return switch (aff) {
+			case WEAK -> 0xFFFACC15;
+			case REPEL -> 0xFFF472B6;
+			case ABSORB -> 0xFF4ADE80;
+			case NULL -> 0xFFE63946;
+			case RESIST -> 0xFF94A3B8;
+			case NORMAL -> 0xFF3A86FF;
+		};
+	}
 }

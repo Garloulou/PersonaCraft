@@ -161,9 +161,13 @@ public final class PersonaSummonRenderer {
 		RenderSystem.disableCull();
 		RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
-		// Target Lock-On Ring (visible in both 1st and 3rd person)
+		// Target Lock-On Ring (visible in both 1st and 3rd person, color-coded by affinity)
 		LivingEntity target = PersonaTargetOverlay.findTarget(mc);
 		if (target != null) {
+			int tRgb = PersonaTargetOverlay.affinityRgb(target, snapshot);
+			int tr = (tRgb >> 16) & 0xFF;
+			int tg = (tRgb >> 8) & 0xFF;
+			int tb = tRgb & 0xFF;
 			poseStack.pushPose();
 			poseStack.translate(target.getX() - cam.x, target.getY() + 0.05 - cam.y, target.getZ() - cam.z);
 			Matrix4f tMat = poseStack.last().pose();
@@ -172,7 +176,7 @@ public final class PersonaSummonRenderer {
 			for (int i = 0; i <= segments; i++) {
 				double a = (Math.PI * 2.0 * i / segments) + time * 2.2;
 				tBuf.addVertex(tMat, (float) Math.cos(a) * tRadius, 0.0f, (float) Math.sin(a) * tRadius)
-					.setColor(230, 57, 70, 220);
+					.setColor(tr, tg, tb, 225);
 			}
 			BufferUploader.drawWithShader(tBuf.buildOrThrow());
 			poseStack.popPose();

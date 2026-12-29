@@ -4,6 +4,7 @@ import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.persona.PersonaActionPayload;
+import com.garlou.personacraft.persona.PersonaEvolutionRegistry;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
@@ -151,8 +152,13 @@ public class PersonaStatusScreen extends Screen {
 		guiGraphics.drawString(this.font, "SP: " + snapshot.sp() + " / " + snapshot.maxSp(), leftX, colY + 80, 0xFF38BDF8, false);
 
 		String stateText = snapshot.summoned() ? "STATE: SUMMONED" : "STATE: STANDBY";
-		guiGraphics.drawString(this.font, stateText, leftX, colY + 94, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
-		guiGraphics.drawString(this.font, arcanaTrait(persona.arcana()), leftX, colY + 106, COLOR_GOLD, false);
+		guiGraphics.drawString(this.font, stateText, leftX, colY + 90, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
+		guiGraphics.drawString(this.font, arcanaTrait(persona.arcana()), leftX, colY + 100, COLOR_GOLD, false);
+		PersonaEvolutionRegistry.getAwakenedForm(persona.id()).ifPresent(evo -> {
+			boolean ready = persona.level() >= PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL;
+			String evoText = "Awaken -> " + evo.name().toUpperCase() + " (Lv." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + ")";
+			guiGraphics.drawString(this.font, evoText, leftX, colY + 111, ready ? 0xFF4ADE80 : COLOR_MUTED, false);
+		});
 
 		// Vertical divider
 		int rightX = cardLeft + 148;

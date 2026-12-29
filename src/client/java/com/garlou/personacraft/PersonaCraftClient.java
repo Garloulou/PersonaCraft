@@ -143,12 +143,24 @@ public class PersonaCraftClient implements ClientModInitializer {
 	}
 
 	private static void handleCycleSkill(Minecraft client) {
-		if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+		boolean reverse = client.player != null && client.player.isShiftKeyDown();
+		if (reverse) {
+			HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
+			if (snapshot.activePersona() != null && !snapshot.activePersona().skills().isEmpty()) {
+				int size = snapshot.activePersona().skills().size();
+				int prevIdx = Math.floorMod(snapshot.selectedSkillIndex() - 1, size);
+				if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.SELECT_SKILL, prevIdx));
+				} else {
+					PersonaHudOverlay.selectSkill(prevIdx);
+				}
+			}
+		} else if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
 			ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.CYCLE_SKILL, 0));
 		} else {
 			PersonaHudOverlay.cycleSkill();
 		}
-		playUiSound(client, SoundEvents.UI_BUTTON_CLICK.value(), 1.25f);
+		playUiSound(client, SoundEvents.UI_BUTTON_CLICK.value(), reverse ? 1.05f : 1.25f);
 	}
 
 	private static void handleToggleSummon(Minecraft client) {

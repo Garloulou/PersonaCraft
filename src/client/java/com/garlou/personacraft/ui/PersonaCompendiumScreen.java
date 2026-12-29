@@ -32,9 +32,9 @@ public class PersonaCompendiumScreen extends Screen {
 		this.cardTop = (this.height - CARD_H) / 2;
 
 		this.addRenderableWidget(
-			Button.builder(Component.literal(nextTabLabel()), btn -> {
+			Button.builder(nextTabLabel(), btn -> {
 				this.tabIndex = (this.tabIndex + 1) % 3;
-				btn.setMessage(Component.literal(nextTabLabel()));
+				btn.setMessage(nextTabLabel());
 			})
 				.bounds(cardLeft + CARD_W - 156, cardTop + CARD_H - 28, 66, 20)
 				.build()
@@ -47,11 +47,11 @@ public class PersonaCompendiumScreen extends Screen {
 		);
 	}
 
-	private String nextTabLabel() {
+	private Component nextTabLabel() {
 		return switch (this.tabIndex) {
-			case 0 -> "Bestiary";
-			case 1 -> "Awakenings";
-			default -> "Elements";
+			case 0 -> Component.translatable("screen.personacraft.compendium.tab.bestiary");
+			case 1 -> Component.translatable("screen.personacraft.compendium.tab.awakenings");
+			default -> Component.translatable("screen.personacraft.compendium.tab.elements");
 		};
 	}
 

@@ -21,7 +21,9 @@ public final class PersonaRegistry {
 		register("izanagi", "Izanagi", Arcana.FOOL, 5, 135, 70, List.of("zio", "cleave", "kouha"));
 		register("johanna", "Johanna", Arcana.PRIESTESS, 12, 165, 110, List.of("freila", "diarama", "cleave"));
 		register("milady", "Milady", Arcana.EMPRESS, 14, 155, 125, List.of("psio", "agi", "eiha"));
-		register("satanael", "Satanael", Arcana.FOOL, 50, 320, 220, List.of("eiha", "megido", "agilao", "kouha"));
+		register("alice", "Alice", Arcana.DEATH, 25, 210, 180, List.of("maeiga", "eiha", "megido"));
+		register("yoshitsune", "Yoshitsune", Arcana.TOWER, 35, 270, 160, List.of("cleave", "zio", "salvation"));
+		register("satanael", "Satanael", Arcana.FOOL, 50, 320, 220, List.of("eiha", "megido", "maragion", "kouha"));
 	}
 
 	private PersonaRegistry() {

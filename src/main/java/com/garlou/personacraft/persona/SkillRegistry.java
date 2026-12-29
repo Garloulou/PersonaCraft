@@ -18,15 +18,18 @@ public final class SkillRegistry {
 		register(new Skill("cleave", "Cleave", Element.PHYSICAL, 4, 22));
 		register(new Skill("agi", "Agi", Element.FIRE, 4, 24));
 		register(new Skill("agilao", "Agilao", Element.FIRE, 8, 42));
+		register(new Skill("maragion", "Maragion", Element.FIRE, 12, 48));
 		register(new Skill("bufu", "Bufu", Element.ICE, 4, 24));
 		register(new Skill("zio", "Zio", Element.ELECTRIC, 4, 24));
 		register(new Skill("garu", "Garu", Element.WIND, 4, 24));
 		register(new Skill("eiha", "Eiha", Element.CURSE, 4, 24));
+		register(new Skill("maeiga", "Maeiga", Element.CURSE, 12, 48));
 		register(new Skill("kouha", "Kouha", Element.BLESS, 4, 24));
 		register(new Skill("psio", "Psio", Element.PSYCHIC, 6, 30));
 		register(new Skill("freila", "Freila", Element.NUCLEAR, 6, 30));
 		register(new Skill("dia", "Dia", Element.SUPPORT, 3, 20));
 		register(new Skill("diarama", "Diarama", Element.SUPPORT, 6, 40));
+		register(new Skill("salvation", "Salvation", Element.SUPPORT, 14, 75));
 		register(new Skill("megido", "Megido", Element.ALMIGHTY, 15, 55));
 	}
 

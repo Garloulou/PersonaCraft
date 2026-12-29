@@ -20,6 +20,8 @@ public final class PersonaFusionRegistry {
 		add("orpheus", "izanagi", "johanna");
 		add("izanagi", "johanna", "milady");
 		add("johanna", "milady", "satanael");
+		add("milady", "satanael", "alice");
+		add("johanna", "alice", "yoshitsune");
 	}
 
 	private PersonaFusionRegistry() {

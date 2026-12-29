@@ -116,6 +116,7 @@ public final class PersonaManager {
 		long gameTime = server.overworld().getGameTime();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			PlayerPersonaState state = savedData.getOrCreate(player.getUUID());
+			ArcanaPassives.applyTick(player, state, gameTime);
 			if (state.tick(gameTime)) {
 				savedData.setDirty();
 				syncToClient(player);

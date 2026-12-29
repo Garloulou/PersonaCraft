@@ -3,6 +3,8 @@ package com.garlou.personacraft.combat;
 import com.garlou.personacraft.combat.ElementalAffinity.Affinity;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
+import com.garlou.personacraft.persona.Arcana;
+import com.garlou.personacraft.persona.ArcanaPassives;
 import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.persona.PersonaManager;
 import com.garlou.personacraft.persona.PlayerPersonaState;
@@ -73,8 +75,9 @@ public final class CombatEngine {
 		PersonaManager.sendCutIn(player, personaData, skillData);
 
 		ServerLevel level = player.serverLevel();
+		Arcana activeArcana = state.getActivePersona().arcana();
 		if (skill.element() == Element.SUPPORT) {
-			float healAmount = Math.max(4.0f, skill.basePower() * 0.35f);
+			float healAmount = Math.max(4.0f, skill.basePower() * 0.35f) * ArcanaPassives.healMultiplier(activeArcana);
 			player.heal(healAmount);
 			state.heal(skill.basePower(), 0);
 			level.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.4, 0.4, 0.4, 0.05);
@@ -115,7 +118,7 @@ public final class CombatEngine {
 				level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.2f);
 				continue;
 			}
-			float baseDamage = skill.basePower() * 0.25f + state.getLevel() * 0.45f;
+			float baseDamage = (skill.basePower() * 0.25f + state.getLevel() * 0.45f) * ArcanaPassives.damageMultiplier(activeArcana);
 			if (batonOneMore) {
 				baseDamage *= 1.25f;
 			}
@@ -143,7 +146,8 @@ public final class CombatEngine {
 
 		level.playSound(null, primaryTarget.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, anyWeakness ? 1.45f : 1.0f);
 
-		int xpGain = anyNull && totalDamage == 0f ? 0 : (anyKill ? 75 : 25) * targets.size();
+		int rawXpGain = anyNull && totalDamage == 0f ? 0 : (anyKill ? 75 : 25) * targets.size();
+		int xpGain = Math.round(rawXpGain * ArcanaPassives.xpMultiplier(activeArcana));
 		int levelsGained = state.addXp(xpGain);
 
 		if (anyWeakness || anyKill) {

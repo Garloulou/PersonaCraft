@@ -5,6 +5,8 @@
 ## ACTIVE LOCKS
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -159,3 +161,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Branchement C2S `PersonaManagePayload` (`EQUIP`/`FUSE`) dans `PersonaEquipScreen` & `VelvetFusionScreen`, keybind `X` (`ALL_OUT_ATTACK` sur `1 MORE!`) + prompt `[X] ALL-OUT` sur le HUD + cut-in `ALL-OUT ATTACK!!` + traductions items (`phantom_mask`, `velvet_sp_drop`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Prêt pour les **Shadow Entities** ! Dès qu'ils existent, je peux ajouter leur renderer/aura ou un badge `SHADOW` dans `PersonaTargetOverlay`.
+- **[2026-12-29 18:32] [Antigravity-PC-Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : `main @ 3c0c22a`
+  - Fait : Implémentation Lane B — `ArcanaPassives` (bonus passifs par `Arcana` quand invoqué : Fool +20% XP & Speed sur 1 MORE, Magician regen SP x2, Lovers regen HP, Chariot/Strength/Tower Strength I, Priestess +25% soin & Absorption, Empress/Death +15% dégâts), spawns naturels nocturnes de Shadows (`ServerEntityEvents.ENTITY_LOAD`, 8% de promotion en Wild Shadow), et ajout de `alice` (`Death`) & `yoshitsune` (`Tower`) + skills `maragion`, `maeiga`, `salvation` + 2 nouvelles recettes dans `PersonaFusionRegistry`.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : `PersonaRegistry` compte désormais 10 Personas ; Lane A peut élargir `PersonaEquipScreen` / `VelvetFusionScreen` pour inclure `alice` et `yoshitsune`. Prochain cycle Lane B : **Item models/lang/loot tables & Boss Shadow (`Reaper`)**.

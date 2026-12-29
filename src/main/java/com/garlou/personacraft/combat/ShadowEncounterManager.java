@@ -4,6 +4,7 @@ import com.garlou.personacraft.persona.PersonaItems;
 import com.garlou.personacraft.persona.PersonaManager;
 import com.garlou.personacraft.persona.PlayerPersonaState;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +36,27 @@ public final class ShadowEncounterManager {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register(ShadowEncounterManager::onEntityDeath);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+			if (entity instanceof Monster monster
+				&& world.isNight()
+				&& !monster.getTags().contains(SHADOW_TAG)
+				&& !monster.getTags().contains("personacraft:checked")
+			) {
+				monster.addTag("personacraft:checked");
+				if (world.getRandom().nextFloat() < 0.08f) {
+					int tier = world.getRandom().nextFloat() < 0.25f ? 2 : 1;
+					promoteToShadow(monster, tier);
+				}
+			}
+		});
+	}
+
+	private static void promoteToShadow(Mob shadow, int tier) {
+		shadow.addTag(SHADOW_TAG);
+		shadow.addTag(SHADOW_TAG + "_tier_" + tier);
+		shadow.setCustomName(Component.literal(tier == 2 ? "§5Wild Shadow [Arcana Death]" : "§5Wild Shadow [Arcana Fool]"));
+		shadow.setCustomNameVisible(true);
+		shadow.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 180, 0));
 	}
 
 	public static void spawnShadow(ServerPlayer player, int tier) {

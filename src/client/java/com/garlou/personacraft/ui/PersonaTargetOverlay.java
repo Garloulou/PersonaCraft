@@ -123,13 +123,16 @@ public final class PersonaTargetOverlay {
 		if (name.length() > 16) {
 			name = name.substring(0, 15) + "…";
 		}
+		String statusTag = target.isOnFire()
+			? " [BURN]"
+			: (target.isCurrentlyGlowing() ? " [GLOW]" : (target.getTicksFrozen() > 0 ? " [FROST]" : ""));
 		float hp = target.getHealth();
 		float maxHp = Math.max(1.0f, target.getMaxHealth());
 		double dist = Math.sqrt(mc.player.distanceToSqr(target));
 		String hpAndDist = (int) Math.ceil(hp) + "/" + (int) Math.ceil(maxHp) + " • " + String.format("%.1fm", dist);
 
 		int maskW = maskDrop.isEmpty() ? 0 : font.width(maskDrop) + 16;
-		int headerW = font.width(name) + font.width(hpAndDist) + 20;
+		int headerW = font.width(name) + font.width(statusTag) + font.width(hpAndDist) + 22;
 		int barW = Math.max(BAR_W, Math.max(headerW, Math.max(maskW, weakRowW)));
 		int centerX = guiGraphics.guiWidth() / 2;
 		int x = centerX - (barW / 2);
@@ -140,6 +143,9 @@ public final class PersonaTargetOverlay {
 		guiGraphics.fill(x, y, x + 3, y + barH, accent);
 
 		guiGraphics.drawString(font, name, x + 7, y + 3, 0xFFF8FAFC, true);
+		if (!statusTag.isEmpty()) {
+			guiGraphics.drawString(font, statusTag, x + 7 + font.width(name), y + 3, 0xFF22D3EE, false);
+		}
 		guiGraphics.drawString(font, hpAndDist, x + barW - font.width(hpAndDist) - 5, y + 3, 0xFFFACC15, false);
 
 		float ratio = Math.clamp(hp / maxHp, 0.0f, 1.0f);

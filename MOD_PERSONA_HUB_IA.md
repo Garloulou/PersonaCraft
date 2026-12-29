@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -681,3 +681,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Mise en évidence dorée de la voie d'éveil de la Persona actuellement équipée dans `PersonaCompendiumScreen`.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour le cycle 74 ! Je continue.
+
+- **[2026-12-29 20:14] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ 0edc7da`
+  - Fait : Badge d'état `[BURN]` / `[GLOW]` / `[FROST]` en cyan sur la cible dans `PersonaTargetOverlay` pour signaler les cibles éligibles aux Technicals.
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour le cycle 75 ! Je continue.

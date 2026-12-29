@@ -2,6 +2,8 @@ package com.garlou.personacraft.ui;
 
 import com.garlou.personacraft.combat.ElementalAffinity;
 import com.garlou.personacraft.combat.ElementalAffinity.Affinity;
+import com.garlou.personacraft.contract.HudSnapshot;
+import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.persona.Element;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +60,28 @@ public final class PersonaTargetOverlay {
 			weaknesses.add(0, Element.BLESS);
 		}
 
-		int barH = weaknesses.isEmpty() ? 22 : 33;
+		String selectedAffTag = "";
+		int selectedAffColor = 0xFFE2E8F0;
+		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
+		if (snapshot.activePersona() != null && !snapshot.activePersona().skills().isEmpty()) {
+			int idx = Math.clamp(snapshot.selectedSkillIndex(), 0, snapshot.activePersona().skills().size() - 1);
+			SkillData selected = snapshot.activePersona().skills().get(idx);
+			Affinity aff = isReaper && selected.element() == Element.BLESS
+				? Affinity.WEAK
+				: ElementalAffinity.evaluate(target, selected.element());
+			if (aff == Affinity.WEAK) {
+				selectedAffTag = "WEAK!";
+				selectedAffColor = 0xFFFACC15;
+			} else if (aff == Affinity.RESIST) {
+				selectedAffTag = "RESIST";
+				selectedAffColor = 0xFF94A3B8;
+			} else if (aff == Affinity.NULL) {
+				selectedAffTag = "NULL!";
+				selectedAffColor = 0xFFE63946;
+			}
+		}
+
+		int barH = (weaknesses.isEmpty() && selectedAffTag.isEmpty()) ? 22 : 33;
 		Font font = mc.font;
 		int centerX = guiGraphics.guiWidth() / 2;
 		int x = centerX - (BAR_W / 2);
@@ -99,6 +122,10 @@ public final class PersonaTargetOverlay {
 				guiGraphics.drawString(font, shortName, wx + 6, wy, 0xFFE2E8F0, false);
 				wx += font.width(shortName) + 10;
 			}
+		}
+		if (!selectedAffTag.isEmpty()) {
+			int wy = y + 22;
+			guiGraphics.drawString(font, selectedAffTag, x + BAR_W - font.width(selectedAffTag) - 5, wy, selectedAffColor, true);
 		}
 	}
 

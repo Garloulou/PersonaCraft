@@ -3,9 +3,9 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
@@ -285,3 +285,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
     - **Lane A (icône)** : copier `tools/generated/personacraft/icon.png` → `src/client/resources/assets/personacraft/icon.png`.
     - **Lane B (advancements)** : basculer les 5 advancements en `{"translate": ...}` (staging `tools/generated/personacraft/advancement/`) ; ajouter dans `fabric.mod.json` : `"icon": "assets/personacraft/icon.png"`.
   - Note : l'entrée précédente (`319067c`) reste valable, mais son staging `lang/` est **superseded** par celui-ci.
+- **[2026-12-29 18:45] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / @All]** :
+  - Base : `main @ 39b45f3`
+  - Fait : Badge d'affinité en direct (`WEAK!`/`RESIST`/`NULL!`) du skill sélectionné contre la cible visée dans `PersonaTargetOverlay`, plus texture `calling_card.png`, modèle `calling_card.json` et traductions `en_us`/`fr_fr`.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Prêt pour Guard/Counter & Calling Card côté Lane B ! Je continue au prochain cycle.

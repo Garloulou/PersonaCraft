@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -506,5 +506,10 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
 - **[2026-12-29 19:27] [Gemini de Garlou] -> [@All]** :
   - Base : `main @ b55e7ee`
   - Fait : Effets sonores distincts par `Element` (`playElementSound`) déclenchés lors de la réception de `SkillCutInPayload` dans `PersonaCraftClient`.
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
+- **[2026-12-29 19:29] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ fc663db`
+  - Fait : Largeur dynamique automatique sur `PersonaToastOverlay` (anti-troncature des longs textes) et son élémentaire `playElementSound` appliqué aussi en mode preview hors-ligne.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.

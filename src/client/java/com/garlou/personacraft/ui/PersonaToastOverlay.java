@@ -41,8 +41,10 @@ public final class PersonaToastOverlay {
 		}
 
 		Font font = mc.font;
+		int textW = Math.max(font.width(activeTitle), font.width(activeSubtitle));
+		int boxWidth = Math.max(BOX_WIDTH, textW + 20);
 		int centerX = guiGraphics.guiWidth() / 2;
-		int x = centerX - (BOX_WIDTH / 2);
+		int x = centerX - (boxWidth / 2);
 		int slideOffset = 0;
 		if (elapsed < 140L) {
 			slideOffset = (int) ((140L - elapsed) / 8L);
@@ -51,10 +53,10 @@ public final class PersonaToastOverlay {
 		}
 		int y = 14 - slideOffset;
 
-		guiGraphics.fill(x - 2, y - 2, x + BOX_WIDTH + 2, y + BOX_HEIGHT + 2, 0xCC181B28);
-		guiGraphics.fill(x, y, x + BOX_WIDTH, y + BOX_HEIGHT, 0xEE0B0D14);
+		guiGraphics.fill(x - 2, y - 2, x + boxWidth + 2, y + BOX_HEIGHT + 2, 0xCC181B28);
+		guiGraphics.fill(x, y, x + boxWidth, y + BOX_HEIGHT, 0xEE0B0D14);
 		guiGraphics.fill(x, y, x + 4, y + BOX_HEIGHT, activeAccent);
-		guiGraphics.fill(x + BOX_WIDTH - 2, y, x + BOX_WIDTH, y + BOX_HEIGHT, activeAccent);
+		guiGraphics.fill(x + boxWidth - 2, y, x + boxWidth, y + BOX_HEIGHT, activeAccent);
 
 		guiGraphics.drawString(font, activeTitle, x + 10, y + 5, 0xFFFACC15, true);
 		if (!activeSubtitle.isEmpty()) {

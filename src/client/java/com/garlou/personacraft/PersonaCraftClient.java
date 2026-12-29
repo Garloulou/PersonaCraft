@@ -226,7 +226,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 		SkillData skill = skills.get(idx);
 		PersonaCutInOverlay.trigger(snapshot.activePersona(), skill);
 		PersonaSummonRenderer.triggerSkillFx(client, skill.element());
-		playUiSound(client, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.35f);
+		playElementSound(client, skill.element());
 	}
 
 	private static void handleAllOutAttack(Minecraft client) {

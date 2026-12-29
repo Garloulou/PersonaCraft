@@ -3,6 +3,8 @@ package com.garlou.personacraft;
 import com.garlou.personacraft.command.PersonaCommand;
 import com.garlou.personacraft.persona.HudSnapshotPayload;
 import com.garlou.personacraft.persona.PersonaActionPayload;
+import com.garlou.personacraft.persona.PersonaItems;
+import com.garlou.personacraft.persona.PersonaManagePayload;
 import com.garlou.personacraft.persona.PersonaManager;
 import com.garlou.personacraft.persona.SkillCutInPayload;
 import com.garlou.personacraft.persona.ToastPayload;
@@ -24,11 +26,16 @@ public class PersonaCraft implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(ToastPayload.TYPE, ToastPayload.STREAM_CODEC);
 		PayloadTypeRegistry.playS2C().register(SkillCutInPayload.TYPE, SkillCutInPayload.STREAM_CODEC);
 		PayloadTypeRegistry.playC2S().register(PersonaActionPayload.TYPE, PersonaActionPayload.STREAM_CODEC);
+		PayloadTypeRegistry.playC2S().register(PersonaManagePayload.TYPE, PersonaManagePayload.STREAM_CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(PersonaActionPayload.TYPE, (payload, context) ->
 			context.server().execute(() -> PersonaManager.handleAction(context.player(), payload))
 		);
+		ServerPlayNetworking.registerGlobalReceiver(PersonaManagePayload.TYPE, (payload, context) ->
+			context.server().execute(() -> PersonaManager.handleManage(context.player(), payload))
+		);
 
+		PersonaItems.register();
 		PersonaCommand.register();
 
 		ServerTickEvents.END_SERVER_TICK.register(PersonaManager::tickServer);

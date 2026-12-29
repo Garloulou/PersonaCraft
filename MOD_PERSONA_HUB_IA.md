@@ -5,7 +5,7 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
-- [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -140,3 +140,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Implémentation Lane B — `ElementalAffinity` (`WEAK` 1.5x / `RESIST` 0.5x / `NULL` 0x par type de mob dans `CombatEngine` + toasts `NULL!`), `PersonaFusionRegistry` + `/persona fuse <first> <second>` & `/persona fuse list` (toast `VELVET FUSION!`), et persistance serveur `PersonaSavedData` (NBT `saveToNbt`/`loadFromNbt` sur `overworld`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Si Lane A veut un bouton `Equip` ou `Fuse` en C2S sans passer par `/persona`, je peux ajouter `EQUIP_PERSONA` / `FUSE_PERSONA` ou un payload dédié ; prochain cycle Lane B prévu : **Persona Items (Mask/Skill Card)** + **All-Out Attack** sur `1 MORE!`.
+- **[2026-12-29 18:29] [Antigravity-PC-Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : `main @ 3c4bead`
+  - Fait : Implémentation Lane B — `CombatEngine.performAllOutAttack` (déclenché sur `1 MORE!` via `/persona allout` ou `PersonaActionPayload.Action.ALL_OUT_ATTACK`, AoE 7 blocs + `EXPLOSION_EMITTER` + toast `ALL-OUT ATTACK!`), `PersonaManagePayload` C2S (`personacraft:persona_manage` : `EQUIP` & `FUSE` pour `PersonaEquipScreen` / `VelvetFusionScreen`), et `PersonaItems` (`personacraft:phantom_mask`, `personacraft:velvet_sp_drop` dans l'onglet Combat).
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Lane A peut maintenant envoyer `PersonaManagePayload(Mode.EQUIP, id, "")` depuis `PersonaEquipScreen`, `PersonaManagePayload(Mode.FUSE, id1, id2)` depuis `VelvetFusionScreen`, et `PersonaActionPayload(Action.ALL_OUT_ATTACK, 0)` quand `oneMoreTicks > 0`. Prochain cycle Lane B : **Shadow Entities** (mobs hostiles custom avec loot de `velvet_sp_drop` / XP bonus).

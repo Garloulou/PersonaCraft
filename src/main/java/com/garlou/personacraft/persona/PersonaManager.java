@@ -69,6 +69,45 @@ public final class PersonaManager {
 				syncToClient(player);
 				sendToast(player, "RESTORED!", "HP & SP au maximum", 0xFF4ADE80);
 			}
+			case ALL_OUT_ATTACK -> CombatEngine.performAllOutAttack(player);
+		}
+	}
+
+	public static void handleManage(ServerPlayer player, PersonaManagePayload payload) {
+		PlayerPersonaState state = getOrCreate(player);
+		switch (payload.mode()) {
+			case EQUIP -> {
+				Persona persona = PersonaRegistry.get(payload.primaryId()).orElse(null);
+				if (persona == null) {
+					return;
+				}
+				state.equip(persona);
+				markDirty(player);
+				syncToClient(player);
+				sendToast(
+					player,
+					"PERSONA EQUIPPED",
+					persona.name() + " (" + persona.arcana() + " Lv." + persona.level() + ")",
+					0xFFE63946
+				);
+			}
+			case FUSE -> {
+				Persona result = PersonaFusionRegistry.fuse(payload.primaryId(), payload.secondaryId()).orElse(null);
+				if (result == null) {
+					sendToast(player, "FUSION FAILED", payload.primaryId() + " + " + payload.secondaryId(), 0xFFEF4444);
+					return;
+				}
+				state.equip(result);
+				state.addXp(150);
+				markDirty(player);
+				syncToClient(player);
+				sendToast(
+					player,
+					"VELVET FUSION!",
+					result.name() + " (Lv." + state.getLevel() + ")",
+					0xFF60A5FA
+				);
+			}
 		}
 	}
 

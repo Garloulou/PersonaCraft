@@ -100,6 +100,10 @@ public final class PlayerPersonaState {
 		this.oneMoreTicks = Math.max(this.oneMoreTicks, ticks);
 	}
 
+	public void consumeOneMore() {
+		this.oneMoreTicks = 0;
+	}
+
 	public void selectSkill(int index) {
 		int size = activePersona.skills().size();
 		if (size <= 0) {

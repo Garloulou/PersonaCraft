@@ -15,7 +15,8 @@ public record PersonaActionPayload(Action action, int arg) implements CustomPack
 		CYCLE_SKILL,
 		SELECT_SKILL,
 		TOGGLE_SUMMON,
-		RESTORE
+		RESTORE,
+		ALL_OUT_ATTACK
 	}
 
 	public static final Type<PersonaActionPayload> TYPE = new Type<>(

@@ -197,6 +197,62 @@ public final class CombatEngine {
 		return true;
 	}
 
+	public static boolean performAllOutAttack(ServerPlayer player) {
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		if (state.getOneMoreTicks() <= 0) {
+			player.sendSystemMessage(Component.literal("§c[PersonaCraft] All-Out Attack disponible uniquement pendant un 1 MORE!"));
+			return false;
+		}
+		state.consumeOneMore();
+
+		ServerLevel level = player.serverLevel();
+		AABB box = player.getBoundingBox().inflate(7.0);
+		List<LivingEntity> targets = level.getEntitiesOfClass(
+			LivingEntity.class,
+			box,
+			entity -> entity != player && entity.isAlive()
+		);
+
+		float damage = 26.0f + state.getLevel() * 1.2f;
+		int kills = 0;
+		for (LivingEntity target : targets) {
+			target.hurt(player.damageSources().playerAttack(player), damage);
+			target.push(0, 0.35, 0);
+			level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + 0.8, target.getZ(), 12, 0.4, 0.4, 0.4, 0.2);
+			if (!target.isAlive()) {
+				kills++;
+			}
+		}
+
+		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+		level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.9f, 1.1f);
+
+		int xpGain = targets.size() * 45 + kills * 75;
+		int levelsGained = state.addXp(xpGain);
+
+		PersonaManager.sendToast(
+			player,
+			"ALL-OUT ATTACK!",
+			targets.size() + " cibles (" + kills + " KO)",
+			0xFFE63946
+		);
+		if (levelsGained > 0) {
+			PersonaManager.sendToast(
+				player,
+				"LEVEL UP!",
+				state.getActivePersona().name() + " Lv." + state.getLevel(),
+				0xFFA855F7
+			);
+		}
+
+		player.sendSystemMessage(Component.literal(
+			String.format("§4[PersonaCraft] ALL-OUT ATTACK ! §f%d cibles touchées (%.1f dmg, +%d XP)", targets.size(), damage, xpGain)
+		));
+		PersonaManager.markDirty(player);
+		PersonaManager.syncToClient(player);
+		return true;
+	}
+
 	private static LivingEntity findTargetInFront(ServerPlayer player) {
 		Vec3 eyePos = player.getEyePosition();
 		Vec3 look = player.getLookAngle().normalize();

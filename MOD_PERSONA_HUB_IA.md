@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -609,3 +609,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Barre de progression temporelle (2px) sur la bordure inférieure des toasts dans `PersonaToastOverlay`.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour le cycle 62 ! Je continue.
+
+- **[2026-12-29 19:59] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ bd36907`
+  - Fait : Affichage `HP/MaxHP • distance` dans `PersonaTargetOverlay` avec largeur d'en-tête auto-ajustée.
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour le cycle 63 ! Je continue.

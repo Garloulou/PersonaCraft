@@ -109,6 +109,14 @@ def validate(root):
     items = parse_items(root)
     evolutions = parse_evolutions(root)
 
+    # Garde-fous : un parsing casse ne doit JAMAIS passer pour un "tout vert"
+    # (le validateur sert de gate CI). On echoue bruyamment si une extraction
+    # attendue est vide.
+    if not skills:
+        rep.err("SkillRegistry : aucun skill detecte (regex a verifier)")
+    if not items:
+        rep.err("PersonaItems : aucun item detecte (regex a verifier)")
+
     # Assets presents
     tex = listdir_names(os.path.join(root, ASSETS, "textures", "item"), ".png")
     mdl = listdir_names(os.path.join(root, ASSETS, "models", "item"), ".json")

@@ -1,6 +1,7 @@
 package com.garlou.personacraft.renderer;
 
 import com.garlou.personacraft.contract.HudSnapshot;
+import com.garlou.personacraft.entity.ShadowEntity;
 import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -213,8 +214,8 @@ public final class PersonaSummonRenderer {
 
 	private static void tickShadowAuras(Minecraft client, LocalPlayer player) {
 		AABB area = player.getBoundingBox().inflate(18.0);
-		for (LivingEntity entity : client.level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && e.hasCustomName())) {
-			String name = entity.getCustomName().getString();
+		for (LivingEntity entity : client.level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && (e instanceof ShadowEntity || e.hasCustomName()))) {
+			String name = entity.hasCustomName() ? entity.getCustomName().getString() : "";
 			if (name.contains("Reaper")) {
 				client.level.addParticle(
 					ParticleTypes.SOUL_FIRE_FLAME,
@@ -234,7 +235,7 @@ public final class PersonaSummonRenderer {
 					0.02,
 					0.0
 				);
-			} else if (name.contains("Shadow")) {
+			} else if (entity instanceof ShadowEntity || name.contains("Shadow")) {
 				client.level.addParticle(
 					ParticleTypes.WITCH,
 					entity.getX() + (Math.random() - 0.5) * 0.7,

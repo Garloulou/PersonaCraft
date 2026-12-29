@@ -4,6 +4,7 @@ import com.garlou.personacraft.combat.ElementalAffinity;
 import com.garlou.personacraft.combat.ElementalAffinity.Affinity;
 import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.SkillData;
+import com.garlou.personacraft.entity.ShadowEntity;
 import com.garlou.personacraft.persona.Element;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +45,10 @@ public final class PersonaTargetOverlay {
 
 		List<Element> weaknesses = new ArrayList<>();
 		for (Element element : Element.values()) {
-			if (ElementalAffinity.evaluate(target, element) == Affinity.WEAK) {
+			Affinity aff = (target instanceof ShadowEntity shadow)
+				? shadow.getAffinity(element)
+				: ElementalAffinity.evaluate(target, element);
+			if (aff == Affinity.WEAK) {
 				weaknesses.add(element);
 				if (weaknesses.size() >= 3) {
 					break;
@@ -53,7 +57,7 @@ public final class PersonaTargetOverlay {
 		}
 
 		boolean isReaper = target.hasCustomName() && target.getCustomName().getString().contains("Reaper");
-		boolean isShadow = isReaper || (target.hasCustomName() && target.getCustomName().getString().contains("Shadow"));
+		boolean isShadow = isReaper || target instanceof ShadowEntity || (target.hasCustomName() && target.getCustomName().getString().contains("Shadow"));
 		int accent = isReaper ? 0xFFFACC15 : (isShadow ? 0xFFA855F7 : 0xFFE63946);
 
 		if (isReaper && !weaknesses.contains(Element.BLESS)) {
@@ -68,7 +72,9 @@ public final class PersonaTargetOverlay {
 			SkillData selected = snapshot.activePersona().skills().get(idx);
 			Affinity aff = isReaper && selected.element() == Element.BLESS
 				? Affinity.WEAK
-				: ElementalAffinity.evaluate(target, selected.element());
+				: ((target instanceof ShadowEntity shadow)
+					? shadow.getAffinity(selected.element())
+					: ElementalAffinity.evaluate(target, selected.element()));
 			if (aff == Affinity.WEAK) {
 				selectedAffTag = "WEAK!";
 				selectedAffColor = 0xFFFACC15;

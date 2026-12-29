@@ -43,5 +43,8 @@
   "item.personacraft.mask_johanna": "Johanna Mask",
   "item.personacraft.mask_milady": "Milady Mask",
   "item.personacraft.mask_alice": "Alice Mask",
-  "item.personacraft.mask_yoshitsune": "Yoshitsune Mask"
+  "item.personacraft.mask_yoshitsune": "Yoshitsune Mask",
+  "entity.personacraft.shadow_berith": "Shadow Berith",
+  "entity.personacraft.shadow_aigle": "Shadow Aigle",
+  "entity.personacraft.shadow_black": "Black Ooze Shadow"
 }

@@ -139,6 +139,8 @@ public final class PersonaHudOverlay {
 
 		List<SkillData> skills = persona.skills();
 		int skillRows = Math.min(skills.size(), 4);
+		int rawIndex = liveSnapshot.activePersona() != null ? snapshot.selectedSkillIndex() : demoSkillIndex;
+		int activeIndex = skills.isEmpty() ? 0 : Math.clamp(rawIndex, 0, skills.size() - 1);
 		int panelHeight = 62 + (skillRows * 14);
 
 		// Angled Phantom/Velvet backdrop
@@ -162,14 +164,17 @@ public final class PersonaHudOverlay {
 		int arcanaColor = snapshot.summoned() ? COLOR_ACCENT_VELVET : COLOR_TEXT_MUTED;
 		guiGraphics.drawString(font, arcanaText, x + 8, y + 17, arcanaColor, false);
 
+		if (skills.size() > 4) {
+			String deckPos = (activeIndex + 1) + "/" + skills.size();
+			guiGraphics.drawString(font, deckPos, x + PANEL_WIDTH - font.width(deckPos) - 6, y + 17, COLOR_TEXT_MUTED, false);
+		}
+
 		// HP & SP Bars
 		drawStatBar(guiGraphics, font, x + 8, y + 30, PANEL_WIDTH - 16, "HP", snapshot.hp(), snapshot.maxHp(), COLOR_HP_FILL);
 		drawStatBar(guiGraphics, font, x + 8, y + 43, PANEL_WIDTH - 16, "SP", snapshot.sp(), snapshot.maxSp(), COLOR_SP_FILL);
 
 		// Skill List (sliding window of up to 4 skills so index >= 4 stays visible)
 		int skillY = y + 58;
-		int rawIndex = liveSnapshot.activePersona() != null ? snapshot.selectedSkillIndex() : demoSkillIndex;
-		int activeIndex = skills.isEmpty() ? 0 : Math.clamp(rawIndex, 0, skills.size() - 1);
 		int startIdx = skills.size() > 4 ? Math.clamp(activeIndex - 3, 0, skills.size() - 4) : 0;
 		for (int row = 0; row < skillRows; row++) {
 			int i = startIdx + row;

@@ -3,6 +3,7 @@ package com.garlou.personacraft;
 import com.garlou.personacraft.renderer.PersonaSummonRenderer;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
 import com.garlou.personacraft.ui.PersonaStatusScreen;
+import com.garlou.personacraft.ui.PersonaToastOverlay;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -30,7 +31,10 @@ public class PersonaCraftClient implements ClientModInitializer {
 		toggleSummonPreviewKey = registerKey("key.personacraft.summon_preview", GLFW.GLFW_KEY_G);
 		openStatusMenuKey = registerKey("key.personacraft.open_menu", GLFW.GLFW_KEY_P);
 
-		HudRenderCallback.EVENT.register(PersonaHudOverlay::render);
+		HudRenderCallback.EVENT.register((guiGraphics, deltaTracker) -> {
+			PersonaHudOverlay.render(guiGraphics, deltaTracker);
+			PersonaToastOverlay.render(guiGraphics, deltaTracker);
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggleHudKey.consumeClick()) {
 				PersonaHudOverlay.toggleHud();
@@ -41,7 +45,15 @@ public class PersonaCraftClient implements ClientModInitializer {
 			}
 			while (toggleSummonPreviewKey.consumeClick()) {
 				PersonaHudOverlay.toggleDemoSummon();
-				playUiSound(client, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f);
+				boolean summoned = PersonaHudOverlay.getSnapshot().summoned();
+				PersonaToastOverlay.push(
+					summoned ? "PERSONA SUMMONED!" : "PERSONA DISMISSED",
+					PersonaHudOverlay.getSnapshot().activePersona() != null
+						? PersonaHudOverlay.getSnapshot().activePersona().displayName()
+						: "",
+					summoned ? 0xFF3A86FF : 0xFFE63946
+				);
+				playUiSound(client, SoundEvents.AMETHYST_BLOCK_CHIME, summoned ? 1.15f : 0.85f);
 			}
 			while (openStatusMenuKey.consumeClick()) {
 				if (client.screen == null) {

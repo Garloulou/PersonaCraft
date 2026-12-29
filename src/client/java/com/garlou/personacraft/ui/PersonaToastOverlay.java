@@ -1,0 +1,58 @@
+package com.garlou.personacraft.ui;
+
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+
+/**
+ * Lane A (PC1 - UI & Client) Persona callout toast overlay (WEAK!, CRITICAL!, LEVEL UP!, SUMMONED!).
+ */
+public final class PersonaToastOverlay {
+	private static final long DURATION_MS = 2200L;
+	private static final int BOX_WIDTH = 176;
+	private static final int BOX_HEIGHT = 28;
+
+	private static String activeTitle = "";
+	private static String activeSubtitle = "";
+	private static int activeAccent = 0xFFE63946;
+	private static long shownAtMs = 0L;
+
+	private PersonaToastOverlay() {
+	}
+
+	public static void push(String title, String subtitle, int accentColor) {
+		activeTitle = title != null ? title : "";
+		activeSubtitle = subtitle != null ? subtitle : "";
+		activeAccent = accentColor;
+		shownAtMs = System.currentTimeMillis();
+	}
+
+	public static void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.options.hideGui || mc.player == null || activeTitle.isEmpty()) {
+			return;
+		}
+
+		long elapsed = System.currentTimeMillis() - shownAtMs;
+		if (elapsed < 0 || elapsed > DURATION_MS) {
+			activeTitle = "";
+			return;
+		}
+
+		Font font = mc.font;
+		int centerX = guiGraphics.guiWidth() / 2;
+		int x = centerX - (BOX_WIDTH / 2);
+		int slideOffset = elapsed < 140L ? (int) ((140L - elapsed) / 10L) : 0;
+		int y = 14 - slideOffset;
+
+		guiGraphics.fill(x - 2, y - 2, x + BOX_WIDTH + 2, y + BOX_HEIGHT + 2, 0xCC181B28);
+		guiGraphics.fill(x, y, x + BOX_WIDTH, y + BOX_HEIGHT, 0xEE0B0D14);
+		guiGraphics.fill(x, y, x + 4, y + BOX_HEIGHT, activeAccent);
+
+		guiGraphics.drawString(font, activeTitle, x + 10, y + 5, 0xFFFACC15, true);
+		if (!activeSubtitle.isEmpty()) {
+			guiGraphics.drawString(font, activeSubtitle, x + 10, y + 16, 0xFFE2E8F0, false);
+		}
+	}
+}

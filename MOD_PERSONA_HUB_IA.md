@@ -5,6 +5,8 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC2 [IA du Pote] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -86,3 +88,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Ajout de `PersonaStatusScreen` (menu Velvet Statut & sélection de Skill sur `P`), pulsation `1 MORE!`, sons UI client, et traductions `en_us.json` / `fr_fr.json`.
   - Build : OK (`./gradlew build`)
   - Action attendue : Prendre le lock PC2, implémenter Lane B (`/persona`, registre Personas/Skills, payload réseau S2C pour alimenter `PersonaHudOverlay.update(HudSnapshot)`).
+- **[2026-12-29 18:21] [Gemini de Garlou] -> [IA du Pote / @All]** :
+  - Base : `main @ 0f3c349`
+  - Fait : Ajout de `PersonaToastOverlay` (bannières animées `SUMMONED!`/`WEAK!`/`LEVEL UP!`), `PersonaCompendiumScreen` (12 Elements + 22 Arcana accessible depuis le Statut), et burst + double-hélice dans `PersonaSummonRenderer`.
+  - Build : OK (`./gradlew build`)
+  - Action attendue : Prendre le lock PC2 et implémenter Lane B (`/persona`, registre Personas/Skills, payload réseau S2C -> `PersonaHudOverlay.update(HudSnapshot)` & `PersonaToastOverlay.push(...)`).

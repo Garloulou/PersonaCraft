@@ -7,10 +7,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
 
 /**
- * Lane A (PC1 - UI & Client) Persona summon aura & visual effects.
+ * Lane A (PC1 - UI & Client) Persona summon aura & burst visual effects.
  */
 public final class PersonaSummonRenderer {
 	private static int tickCounter = 0;
+	private static boolean wasSummoned = false;
 
 	private PersonaSummonRenderer() {
 	}
@@ -22,7 +23,13 @@ public final class PersonaSummonRenderer {
 		}
 
 		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
-		if (!snapshot.summoned()) {
+		boolean isSummoned = snapshot.summoned();
+		if (isSummoned && !wasSummoned) {
+			triggerSummonBurst(client, player);
+		}
+		wasSummoned = isSummoned;
+
+		if (!isSummoned) {
 			return;
 		}
 
@@ -37,7 +44,19 @@ public final class PersonaSummonRenderer {
 		double pz = player.getZ() + Math.sin(angle) * radius;
 		double py = player.getY() + 0.9 + Math.sin(tickCounter * 0.15) * 0.35;
 
+		// Double-helix Velvet aura
 		client.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, 0.0, 0.02, 0.0);
+		double oppAngle = angle + Math.PI;
+		client.level.addParticle(
+			ParticleTypes.END_ROD,
+			player.getX() + Math.cos(oppAngle) * radius,
+			player.getY() + 0.9 - Math.sin(tickCounter * 0.15) * 0.35,
+			player.getZ() + Math.sin(oppAngle) * radius,
+			0.0,
+			0.01,
+			0.0
+		);
+
 		if (tickCounter % 6 == 0) {
 			client.level.addParticle(
 				ParticleTypes.ENCHANT,
@@ -48,6 +67,16 @@ public final class PersonaSummonRenderer {
 				0.25,
 				(Math.random() - 0.5) * 0.4
 			);
+		}
+	}
+
+	private static void triggerSummonBurst(Minecraft client, LocalPlayer player) {
+		for (int i = 0; i < 16; i++) {
+			double angle = (Math.PI * 2.0 * i) / 16.0;
+			double vx = Math.cos(angle) * 0.18;
+			double vz = Math.sin(angle) * 0.18;
+			client.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1.0, player.getZ(), vx, 0.08, vz);
+			client.level.addParticle(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), vx * 0.6, 0.12, vz * 0.6);
 		}
 	}
 }

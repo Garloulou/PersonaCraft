@@ -38,7 +38,13 @@ public class PersonaStatusScreen extends Screen {
 
 		this.addRenderableWidget(
 			Button.builder(Component.translatable("screen.personacraft.status.summon_toggle"), btn -> PersonaHudOverlay.toggleDemoSummon())
-				.bounds(cardLeft + 14, cardTop + CARD_H - 30, 128, 20)
+				.bounds(cardLeft + 14, cardTop + CARD_H - 30, 110, 20)
+				.build()
+		);
+
+		this.addRenderableWidget(
+			Button.builder(Component.translatable("screen.personacraft.status.compendium"), btn -> this.minecraft.setScreen(new PersonaCompendiumScreen(this)))
+				.bounds(cardLeft + 130, cardTop + CARD_H - 30, 80, 20)
 				.build()
 		);
 

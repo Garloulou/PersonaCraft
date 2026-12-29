@@ -6,5 +6,7 @@
   "key.personacraft.open_menu": "Ouvrir le Statut Persona",
   "screen.personacraft.status.title": "Statut Velvet Persona",
   "screen.personacraft.status.summon_toggle": "Invoquer / Renvoyer",
-  "screen.personacraft.status.empty": "Aucun Persona actif pour le moment."
+  "screen.personacraft.status.compendium": "Compendium",
+  "screen.personacraft.status.empty": "Aucun Persona actif pour le moment.",
+  "screen.personacraft.compendium.title": "Compendium Velvet"
 }

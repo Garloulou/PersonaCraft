@@ -58,16 +58,22 @@ public class VelvetFusionScreen extends Screen {
 		guiGraphics.drawString(this.font, headerTitle, cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
+		String activeId = PersonaHudOverlay.getSnapshot().activePersona() != null
+			? PersonaHudOverlay.getSnapshot().activePersona().id()
+			: "";
 		Persona hoveredResult = null;
 		int rowY = cardTop + 30;
 		for (int i = 0; i < Math.min(recipes.size(), 8); i++) {
 			FusionRecipe recipe = recipes.get(i);
 			boolean hovered = mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 1 && mouseY <= rowY + 15;
-			guiGraphics.fill(cardLeft + 12, rowY - 1, cardLeft + CARD_W - 12, rowY + 15, hovered ? 0x443A86FF : 0x44181B28);
-
 			String first = PersonaRegistry.get(recipe.firstId()).map(Persona::name).orElse(recipe.firstId());
 			String second = PersonaRegistry.get(recipe.secondId()).map(Persona::name).orElse(recipe.secondId());
 			Persona result = PersonaRegistry.get(recipe.resultId()).orElse(null);
+			boolean isActiveResult = result != null && result.id().equals(activeId);
+			guiGraphics.fill(cardLeft + 12, rowY - 1, cardLeft + CARD_W - 12, rowY + 15, isActiveResult ? 0x44E63946 : (hovered ? 0x443A86FF : 0x44181B28));
+			if (isActiveResult) {
+				guiGraphics.fill(cardLeft + 12, rowY - 1, cardLeft + 14, rowY + 15, 0xFFFACC15);
+			}
 			if (hovered && result != null) {
 				hoveredResult = result;
 			}

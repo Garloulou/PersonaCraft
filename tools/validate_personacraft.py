@@ -74,6 +74,14 @@ def parse_items(root):
     return set(re.findall(r'register\(\s*"([a-z0-9_]+)",\s*new ', src))
 
 
+def parse_evolutions(root):
+    """-> [(from_id, to_id), ...] depuis Map.of(...)."""
+    src = read(os.path.join(root, PKG, "persona", "PersonaEvolutionRegistry.java"))
+    match = re.search(r'Map\.of\(\s*(.*?)\s*\)\s*;', src, re.DOTALL)
+    ids = re.findall(r'"([a-z0-9_]+)"', match.group(1)) if match else []
+    return list(zip(ids[0::2], ids[1::2]))
+
+
 # --- Validations ---
 
 class Report:
@@ -99,6 +107,7 @@ def validate(root):
     personas = parse_personas(root)
     fusions = parse_fusions(root)
     items = parse_items(root)
+    evolutions = parse_evolutions(root)
 
     # Assets presents
     tex = listdir_names(os.path.join(root, ASSETS, "textures", "item"), ".png")
@@ -124,6 +133,12 @@ def validate(root):
         for pid in (first, second, result):
             if pid not in personas:
                 rep.err(f"Fusion {first}+{second}->{result} : Persona inconnue '{pid}'")
+
+    # 2b) Evolutions (second awakening) -> personas
+    for src_id, dst_id in evolutions:
+        for pid in (src_id, dst_id):
+            if pid not in personas:
+                rep.err(f"Évolution {src_id}->{dst_id} : Persona inconnue '{pid}'")
 
     # 3) Items -> texture + modele + texture resolue + langue (en & fr)
     for iid in sorted(items):
@@ -193,10 +208,21 @@ def validate(root):
     else:
         rep.err("fabric.mod.json introuvable")
 
+    # 9) .gitattributes : fusion du hub en union (anti-conflit swarm)
+    gattr = os.path.join(root, ".gitattributes")
+    if os.path.isfile(gattr):
+        ga = read(gattr)
+        if "MOD_PERSONA_HUB_IA.md" not in ga or "merge=union" not in ga:
+            rep.warn(".gitattributes : 'MOD_PERSONA_HUB_IA.md merge=union' absent "
+                     "(fusions du hub risquees)")
+    else:
+        rep.warn(".gitattributes absent (fusions du hub risquees)")
+
     return rep, {
         "skills": len(skills),
         "personas": len(personas),
         "fusions": len(fusions),
+        "evolutions": len(evolutions),
         "items": len(items),
         "textures": len(tex),
         "models": len(mdl),
@@ -215,7 +241,8 @@ def main():
 
     print("== PersonaCraft : validation d'integrite referentielle ==")
     print(f"   skills={stats['skills']} personas={stats['personas']} "
-          f"fusions={stats['fusions']} items={stats['items']}")
+          f"fusions={stats['fusions']} evolutions={stats['evolutions']} "
+          f"items={stats['items']}")
     print(f"   textures={stats['textures']} modeles={stats['models']} "
           f"lang(en={stats['lang_en']}, fr={stats['lang_fr']})")
     print()

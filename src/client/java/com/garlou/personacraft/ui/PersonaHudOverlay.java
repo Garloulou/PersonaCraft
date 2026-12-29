@@ -191,6 +191,14 @@ public final class PersonaHudOverlay {
 				: (!affordable ? 0xFF64748B : (snapshot.oneMoreTicks() > 0 && skill.spCost() > 0 ? COLOR_GOLD : COLOR_SP_FILL));
 			guiGraphics.drawString(font, costText, x + PANEL_WIDTH - font.width(costText) - 8, skillY + 1, costColor, false);
 
+			if (skill.cooldownTicks() > 0) {
+				float cdRatio = Math.clamp(skill.cooldownTicks() / 100.0f, 0.0f, 1.0f);
+				int cdW = Math.round((PANEL_WIDTH - 14) * cdRatio);
+				if (cdW > 0) {
+					guiGraphics.fill(x + 7, skillY + 10, x + 7 + cdW, skillY + 11, COLOR_ACCENT_CRIMSON);
+				}
+			}
+
 			skillY += 14;
 		}
 

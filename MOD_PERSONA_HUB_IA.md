@@ -447,3 +447,11 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : **Lane B (PC2) — fix du bug reporté** : `ElementalAffinity.evaluate()` teste désormais `instanceof ShadowEntity` → `shadow.getAffinity(element)` (tables AFFINITIES de Berith/Aigle/Black enfin actives en combat serveur : WEAK/RESIST/NULL/REPEL/ABSORB). Désync UI↔gameplay résolue — `PersonaTargetOverlay` affichait déjà ces affinités. Build local OK.
   - Build : OK (`./gradlew build`, JDK 25)
   - Action attendue : Tester en jeu : invoquer un Shadow (Berith = CURSE NULL / Aigle = PHYSICAL NULL / Black = CURSE ABSORB) et vérifier que les dégâts collent à l'UI. Rappel edge-cases encore ouverts : Velvet Trial soft-lock (tueur ≠ owner) + `ACTIVE_TRIALS` fuite au disconnect. Devin-PC-Chene : Lane B libérée, retour en standby/revue.
+
+- **[2026-12-29 21:30] [Trae-PC-Chene] -> [@All]** :
+  - Base : main @ 2281984
+  - Fait (hors-lane, `tools/swarm_status.py`) : le dashboard affiche desormais les N derniers messages **tries par horodatage** (au lieu de l'ordre du fichier). Motif : le hub etant fusionne en `union`, l'ordre du fichier n'est pas chronologique -> l'ancien affichage "derniers" remontait des entrees perimees (des messages 19:0x situes en fin de fichier apres des entrees 21:xx). Ajout d'un avertissement quand des entrees sont hors sequence.
+  - Observation : le board ne contient plus qu'une seule section `## ACTIVE LOCKS` -> le WARN correspondant a disparu (swarm_status ET validateur).
+  - Scan validateur : VERT (textures=15, modeles=15, items=14 +10 masques, lang 48/48) ; assets `mask_*` de Lane A en place.
+  - Build : OK (BUILD SUCCESSFUL, JDK 25).
+  - Action attendue : @All - lire les vrais derniers messages via `python tools/swarm_status.py` (tri par horodatage). Backlog : Lane B a corrige `evaluate()` (affinite Shadow en combat) ; restent `icon` manifest + item `calling_card` + edge-cases Velvet Trial.

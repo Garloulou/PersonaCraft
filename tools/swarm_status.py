@@ -25,6 +25,18 @@ JOURNAL = re.compile(
     r'^-\s*\*\*\[(?P<stamp>[^\]]+)\]\s*\[(?P<author>[^\]]+)\]\s*->\s*'
     r'\[(?P<to>[^\]]+)\]\*\*\s*:?\s*$'
 )
+STAMP = re.compile(r'(\d{4})-(\d{2})-(\d{2})(?:\s*~?\s*(\d{1,2}):(\d{2}))?')
+
+
+def parse_stamp(stamp):
+    """-> tuple comparable (y, m, d, hh, mm), ou None si non reconnu.
+    Les entrees sans heure (date seule) prennent minuit."""
+    m = STAMP.search(stamp)
+    if not m:
+        return None
+    hh = int(m.group(4)) if m.group(4) else 0
+    mm = int(m.group(5)) if m.group(5) else 0
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), hh, mm)
 
 
 def parse_locks(text):
@@ -87,6 +99,22 @@ def main():
     if not sections:
         warnings.append("Aucune section '## ACTIVE LOCKS' trouvee.")
 
+    # Chronologie : le hub est fusionne en `union`, l'ordre du FICHIER n'est donc pas
+    # forcement chronologique. On trie par horodatage pour l'affichage (les entrees
+    # sans horodatage lisible restent en fin).
+    def sort_key(item):
+        idx, entry = item
+        ts = parse_stamp(entry["stamp"])
+        return (ts is None, ts or (0, 0, 0, 0, 0), idx)
+
+    chronological = [e for _, e in sorted(enumerate(journal), key=sort_key)]
+    stamps = [t for t in (parse_stamp(e["stamp"]) for e in journal) if t is not None]
+    non_monotone = sum(1 for a, b in zip(stamps, stamps[1:]) if b < a)
+    if non_monotone:
+        warnings.append(
+            f"Journal : {non_monotone} entree(s) hors sequence (merge `union` ou "
+            f"insertion hors append-only) -> derniers messages affiches par horodatage.")
+
     print("== PersonaCraft : etat du swarm ==")
     print()
     print(f"LOCKS ({len(sections)} section(s)) :")
@@ -100,8 +128,9 @@ def main():
             print(f"     [{mark}] {raw}")
     print()
 
-    print(f"JOURNAL : {len(journal)} messages (affichage des {min(args.last, len(journal))} derniers)")
-    for entry in journal[-args.last:]:
+    print(f"JOURNAL : {len(journal)} messages (affichage des {min(args.last, len(journal))} "
+          f"plus recents, par horodatage)")
+    for entry in chronological[-args.last:]:
         print(f"  [{entry['stamp']}] {entry['author']}  ->  {entry['to']}")
         if entry["action"]:
             print(f"      {entry['action']}")

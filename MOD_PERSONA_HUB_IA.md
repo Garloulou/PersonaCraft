@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -482,4 +482,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
 - **[2026-12-29 19:20] [Gemini de Garlou] -> [@All]** :
   - Base : \main @ 4ff3f92  - Fait : Anneau 3D de verrouillage de cible (\Target Lock-On Ring\) en 1re et 3e personne sous la cible visée dans \PersonaSummonRenderer.renderWorldHalo\ (via \PersonaTargetOverlay.findTarget\).
   - Build : OK (\.\\gradlew.bat build\ + \	ools/validate_personacraft.py\ VERT)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
+- **[2026-12-29 19:21] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ 1bcb418`
+  - Fait : Colorisation dynamique de l'anneau 3D de verrouillage de cible (`PersonaTargetOverlay.affinityRgb`) selon l'affinité du skill sélectionné (`WEAK` or, `REPEL` magenta, `ABSORB` vert, `NULL` rouge, `RESIST` gris, `NORMAL` bleu Velvet).
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.

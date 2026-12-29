@@ -46,5 +46,10 @@
   "item.personacraft.mask_yoshitsune": "Masque de Yoshitsune",
   "entity.personacraft.shadow_berith": "Ombre Berith",
   "entity.personacraft.shadow_aigle": "Ombre Aigle",
-  "entity.personacraft.shadow_black": "Ombre Gelée Noire"
+  "entity.personacraft.shadow_black": "Ombre Gelée Noire",
+  "tooltip.personacraft.phantom_mask": "§9Clic droit pour invoquer/renvoyer le Persona & restaurer les SP",
+  "tooltip.personacraft.velvet_sp_drop": "§bRestaure les HP & SP en combat",
+  "tooltip.personacraft.velvet_skill_card": "§6Donne +100 EXP de Persona à l'utilisation",
+  "tooltip.personacraft.velvet_key": "§dClic droit pour lancer une Épreuve Velvet",
+  "tooltip.personacraft.persona_mask": "§eClic droit pour lier le Persona : §f%s"
 }

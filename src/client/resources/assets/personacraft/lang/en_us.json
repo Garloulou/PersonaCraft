@@ -46,5 +46,10 @@
   "item.personacraft.mask_yoshitsune": "Yoshitsune Mask",
   "entity.personacraft.shadow_berith": "Shadow Berith",
   "entity.personacraft.shadow_aigle": "Shadow Aigle",
-  "entity.personacraft.shadow_black": "Black Ooze Shadow"
+  "entity.personacraft.shadow_black": "Black Ooze Shadow",
+  "tooltip.personacraft.phantom_mask": "§9Right-click to Summon/Dismiss Persona & restore SP",
+  "tooltip.personacraft.velvet_sp_drop": "§bRestores HP & SP in combat",
+  "tooltip.personacraft.velvet_skill_card": "§6Grants +100 Persona EXP on use",
+  "tooltip.personacraft.velvet_key": "§dRight-click to start a Velvet Challenge Trial",
+  "tooltip.personacraft.persona_mask": "§eRight-click to bind Persona: §f%s"
 }

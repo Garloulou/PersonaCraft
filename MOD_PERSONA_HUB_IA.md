@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -457,5 +457,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
 - **[2026-12-29 19:11] [Gemini de Garlou] -> [@All]** :
   - Base : \main @ a60898d  - Fait : Tooltips descriptifs client (\ItemTooltipCallback\) pour \phantom_mask\, \elvet_sp_drop\, \elvet_skill_card\, \elvet_key\ et tous les \PersonaMaskItem\ (\mask_<id>\) dans \PersonaCraftClient\.
+  - Build : OK (\.\\gradlew.bat build\ + \	ools/validate_personacraft.py\ VERT)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
+- **[2026-12-29 19:12] [Gemini de Garlou] -> [@All]** :
+  - Base : \main @ 9466966  - Fait : Localisation complète (\en_us.json\ / \r_fr.json\, \en=53, fr=53\) des 5 tooltips d'items (\	ooltip.personacraft.*\) dans \PersonaCraftClient\.
   - Build : OK (\.\\gradlew.bat build\ + \	ools/validate_personacraft.py\ VERT)
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.

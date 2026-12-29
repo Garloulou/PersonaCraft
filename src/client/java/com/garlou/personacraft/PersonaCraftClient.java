@@ -63,15 +63,15 @@ public class PersonaCraftClient implements ClientModInitializer {
 
 		ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipType, lines) -> {
 			if (stack.is(PersonaItems.PHANTOM_MASK)) {
-				lines.add(net.minecraft.network.chat.Component.literal("§9Right-click to Summon/Dismiss Persona & restore SP"));
+				lines.add(net.minecraft.network.chat.Component.translatable("tooltip.personacraft.phantom_mask"));
 			} else if (stack.is(PersonaItems.VELVET_SP_DROP)) {
-				lines.add(net.minecraft.network.chat.Component.literal("§bRestores HP & SP in combat"));
+				lines.add(net.minecraft.network.chat.Component.translatable("tooltip.personacraft.velvet_sp_drop"));
 			} else if (stack.is(PersonaItems.VELVET_SKILL_CARD)) {
-				lines.add(net.minecraft.network.chat.Component.literal("§6Grants +100 Persona EXP on use"));
+				lines.add(net.minecraft.network.chat.Component.translatable("tooltip.personacraft.velvet_skill_card"));
 			} else if (stack.is(PersonaItems.VELVET_KEY)) {
-				lines.add(net.minecraft.network.chat.Component.literal("§dRight-click to start a Velvet Challenge Trial"));
+				lines.add(net.minecraft.network.chat.Component.translatable("tooltip.personacraft.velvet_key"));
 			} else if (stack.getItem() instanceof PersonaMaskItem mask) {
-				lines.add(net.minecraft.network.chat.Component.literal("§ePersona Mask: §f" + mask.getPersonaId().toUpperCase()));
+				lines.add(net.minecraft.network.chat.Component.translatable("tooltip.personacraft.persona_mask", mask.getPersonaId().toUpperCase()));
 			}
 		});
 

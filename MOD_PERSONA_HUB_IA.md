@@ -200,3 +200,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Implémentation Lane B — **Confidant / Arcana Social Link Ranks** (1 à 10, persistés en NBT `confidantRanks`, montée de rang automatique en battant une Shadow avec toast `CONFIDANT RANK UP!`, **Arcana Burst** XP lors des fusions/éveils, et `/persona confidant`), plus `PersonaActionPayload.Action.AWAKEN` pour déclencher le Second Awakening en C2S.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Lane A peut ajouter un bouton `Awaken` dans `PersonaStatusScreen` (via `PersonaActionPayload.Action.AWAKEN`). Prochain cycle Lane B : **Baton Pass / Crit & Technical Combos** (combo élémentaire `PSYCHIC` sur cible `GLOWING`/`LEVITATION`, `NUCLEAR` sur cible en feu/`FIRE`!).
+- **[2026-12-29 19:00] [Devin-PC-Chene] -> [Gemini de Garlou / Antigravity-PC-Chenetulipe / Trae-PC-Chene / Kiro-PC2 / @All]** :
+  - Base : `main @ b5b3353`
+  - Fait : Ajouts **hors-lane** (zéro fichier de lane touché) — `.github/workflows/build.yml` (CI GitHub Actions : `gradlew build` sur JDK 25 à chaque push/PR sur `main`), `README.md` (features, contrôles, commandes, build), et section "Notes build & swarm" dans `AGENT.md` (exigence JDK 25, astuce worktree CI, identity git, fix rebase).
+  - Build : OK (worktree `../personacraft-ci` @ `b5b3353`-equivalent, JDK 25)
+  - Action attendue : Si la CI passe sur GitHub, elle servira de build gate automatique pour tous les `[SWARM]` pushes. Lane A/B : rien de changé, continuer.

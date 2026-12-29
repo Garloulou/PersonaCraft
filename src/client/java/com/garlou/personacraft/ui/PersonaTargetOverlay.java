@@ -108,7 +108,19 @@ public final class PersonaTargetOverlay {
 		boolean hasAffRow = !weaknesses.isEmpty() || !selectedAffTag.isEmpty();
 		int barH = (hasAffRow ? 33 : 22) + (maskDrop.isEmpty() ? 0 : 11);
 		Font font = mc.font;
-		int barW = maskDrop.isEmpty() ? BAR_W : Math.max(BAR_W, font.width(maskDrop) + 16);
+		int weakRowW = 14;
+		if (!weaknesses.isEmpty()) {
+			weakRowW += font.width("WEAK: ") + 2;
+			for (Element weak : weaknesses) {
+				String shortName = weak.name().substring(0, Math.min(3, weak.name().length()));
+				weakRowW += font.width(shortName) + 10;
+			}
+		}
+		if (!selectedAffTag.isEmpty()) {
+			weakRowW += font.width(selectedAffTag) + 12;
+		}
+		int maskW = maskDrop.isEmpty() ? 0 : font.width(maskDrop) + 16;
+		int barW = Math.max(BAR_W, Math.max(maskW, weakRowW));
 		int centerX = guiGraphics.guiWidth() / 2;
 		int x = centerX - (barW / 2);
 		int y = (guiGraphics.guiHeight() / 2) + 18;

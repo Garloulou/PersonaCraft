@@ -15,6 +15,7 @@ public final class PersonaCutInOverlay {
 
 	private static String personaLabel = "";
 	private static String skillLabel = "";
+	private static String badgeLabel = "";
 	private static int accentColor = 0xFFE63946;
 	private static long triggeredAtMs = 0L;
 
@@ -27,6 +28,7 @@ public final class PersonaCutInOverlay {
 		}
 		personaLabel = persona.displayName().toUpperCase();
 		skillLabel = skill.displayName().toUpperCase() + "!";
+		badgeLabel = skill.element().name() + " • " + skill.spCost() + " SP";
 		accentColor = PersonaHudOverlay.elementColor(skill.element());
 		triggeredAtMs = System.currentTimeMillis();
 	}
@@ -34,6 +36,7 @@ public final class PersonaCutInOverlay {
 	public static void triggerAllOutAttack(PersonaData persona) {
 		personaLabel = persona != null ? persona.displayName().toUpperCase() : "PHANTOM THIEVES";
 		skillLabel = "ALL-OUT ATTACK!!";
+		badgeLabel = "FINISHER";
 		accentColor = 0xFFE63946;
 		triggeredAtMs = System.currentTimeMillis();
 	}
@@ -66,9 +69,13 @@ public final class PersonaCutInOverlay {
 		guiGraphics.fill(xOffset, bandY - 2, xOffset + screenW, bandY + bandH + 2, accentColor);
 		guiGraphics.fill(xOffset, bandY, xOffset + screenW, bandY + bandH, 0xEE090B12);
 		guiGraphics.fill(xOffset, bandY, xOffset + 8, bandY + bandH, accentColor);
+		guiGraphics.fill(xOffset + screenW - 8, bandY, xOffset + screenW, bandY + bandH, accentColor);
 
 		Font font = mc.font;
 		guiGraphics.drawString(font, personaLabel, xOffset + 18, bandY + 4, 0xFF94A3B8, false);
 		guiGraphics.drawString(font, skillLabel, xOffset + 18, bandY + 14, 0xFFFACC15, true);
+		if (!badgeLabel.isEmpty()) {
+			guiGraphics.drawString(font, badgeLabel, xOffset + screenW - font.width(badgeLabel) - 18, bandY + 9, accentColor, true);
+		}
 	}
 }

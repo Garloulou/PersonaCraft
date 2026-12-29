@@ -1,6 +1,9 @@
 package com.garlou.personacraft.renderer;
 
 import com.garlou.personacraft.contract.HudSnapshot;
+import com.garlou.personacraft.entity.ShadowAigle;
+import com.garlou.personacraft.entity.ShadowBerith;
+import com.garlou.personacraft.entity.ShadowBlack;
 import com.garlou.personacraft.entity.ShadowEntity;
 import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
@@ -337,8 +340,16 @@ public final class PersonaSummonRenderer {
 					0.0
 				);
 			} else if (entity instanceof ShadowEntity || name.contains("Shadow")) {
+				ParticleOptions subtypeParticle = ParticleTypes.WITCH;
+				if (entity instanceof ShadowBerith) {
+					subtypeParticle = ParticleTypes.FLAME;
+				} else if (entity instanceof ShadowAigle) {
+					subtypeParticle = ParticleTypes.END_ROD;
+				} else if (entity instanceof ShadowBlack) {
+					subtypeParticle = ParticleTypes.PORTAL;
+				}
 				client.level.addParticle(
-					ParticleTypes.WITCH,
+					subtypeParticle,
 					entity.getX() + (Math.random() - 0.5) * 0.7,
 					entity.getY() + 0.5 + Math.random() * 1.2,
 					entity.getZ() + (Math.random() - 0.5) * 0.7,

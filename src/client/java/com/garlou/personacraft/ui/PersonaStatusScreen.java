@@ -37,7 +37,13 @@ public class PersonaStatusScreen extends Screen {
 		this.cardTop = (this.height - CARD_H) / 2;
 
 		this.addRenderableWidget(
-			Button.builder(Component.translatable("screen.personacraft.status.summon_toggle"), btn -> PersonaHudOverlay.toggleDemoSummon())
+			Button.builder(Component.translatable("screen.personacraft.status.summon_toggle"), btn -> {
+				if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
+					this.minecraft.player.connection.sendCommand("persona summon");
+				} else {
+					PersonaHudOverlay.toggleDemoSummon();
+				}
+			})
 				.bounds(cardLeft + 14, cardTop + CARD_H - 30, 110, 20)
 				.build()
 		);
@@ -141,7 +147,11 @@ public class PersonaStatusScreen extends Screen {
 				List<SkillData> skills = snapshot.activePersona().skills();
 				for (int i = 0; i < Math.min(skills.size(), 6); i++) {
 					if (mouseX >= rightX && mouseX <= cardLeft + CARD_W - 14 && mouseY >= skillY - 2 && mouseY <= skillY + 14) {
-						PersonaHudOverlay.selectSkill(i);
+						if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
+							this.minecraft.player.connection.sendCommand("persona skill select " + i);
+						} else {
+							PersonaHudOverlay.selectSkill(i);
+						}
 						return true;
 					}
 					skillY += 18;

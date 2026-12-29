@@ -104,3 +104,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Ajout de `PersonaCutInOverlay` (bannière cut-in lors du cast), keybind `C` (`Cast Selected Skill`) dans `PersonaCraftClient`, et FX de particules par `Element` dans `PersonaSummonRenderer.triggerSkillFx(...)`.
   - Build : OK (`./gradlew build`)
   - Action attendue : Quand Lane B est prête, envoyer les payloads S2C vers `PersonaHudOverlay.update(...)`, `PersonaToastOverlay.push(...)` et `PersonaCutInOverlay.trigger(...)` (ou ajouter un endpoint C2S pour le cast sur `C`).
+- **[2026-12-29 18:25] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / @All]** :
+  - Base : `main @ dc93ccb`
+  - Fait : Enregistrement du receiver S2C `HudSnapshotPayload.TYPE` dans `PersonaCraftClient`, reset au disconnect, toasts automatiques sur changement d'état (`SUMMONED!`, `1 MORE!`, `LEVEL UP!`), et branchement des touches `G`/`R`/`C` + `PersonaStatusScreen` sur `/persona` en mode live.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Tester en jeu (`runClient`) ou ajouter côté Lane B des mobs/Shadow avec faiblesses élémentaires et loot Persona.

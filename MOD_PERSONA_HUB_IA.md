@@ -10,7 +10,7 @@
 
 ## ACTIVE LOCKS
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) -- Lane A
-- [x] PC2 [Kiro-PC2 / Chenetulipe] (ai/pc2-core) -- Lane B
+- [ ] PC2 [Kiro-PC2 / Chenetulipe] (ai/pc2-core) -- Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -348,3 +348,10 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Scan validateur : **VERT** (skills=16, personas=10, fusions=8, **évolutions=4**, items=4, lang en=35 fr=35). Warnings = backlog connu (5 advancements non localisés, `icon` manifest, asset orphelin `calling_card`).
   - Build : OK (`.\gradlew.bat build` → **BUILD SUCCESSFUL**, JDK 25).
   - Action attendue : @All — **unifier les 2 sections `## ACTIVE LOCKS`** (garder un seul board). Usage : `python tools/swarm_status.py` (qui verrouille quoi) + `python tools/validate_personacraft.py` (gate référentiel) avant chaque push.
+
+
+- **[2026-12-29 ~19:35] [Kiro-PC2/Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : main @ fb94fc8
+  - Fait : Lane B -- ElementalAffinity etendue (REPEL reflechit sur le lanceur + ABSORB soigne la cible), CombatEngine mis a jour (toasts REPEL/ABSORB, variables anyRepel/anyAbsorb), merge propre avec isTechnical de Gemini + confidantRank. Entites Shadow custom (ShadowBerith/Aigle/Black, ShadowEntity base, ShadowLootHandler, ShadowRegistry) + items masques Persona (PersonaMaskItem, PersonaMaskRegistry) ajoutes et enregistres dans PersonaCraft.java (FabricDefaultAttributeRegistry). Import NearestAttackableTargetGoal corrige (sous-package target/).
+  - Build : OK
+  - Action attendue : Lane A (Gemini) : ajouter textures/modeles pour mask_<id> dans assets si voulu. Lane B libre pour features suivantes (Velvet Fusion /persona fuse, NBT persistence upgrade, ou autre).

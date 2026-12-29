@@ -211,6 +211,30 @@ public final class PlayerPersonaState {
 	}
 
 	/**
+	 * Restores XP / level after loading from NBT.
+	 * Sets the level directly (does NOT trigger level-up events).
+	 */
+	public void restoreProgress(int savedLevel, int savedXp) {
+		if (savedLevel > this.level) {
+			this.level = savedLevel;
+			// Recalculate stats for the saved level
+			int delta = savedLevel - activePersona.level();
+			this.maxHp = activePersona.maxHp() + delta * 8;
+			this.maxSp = activePersona.maxSp() + delta * 5;
+		}
+		this.currentXp = savedXp;
+		this.nextLevelXp = computeNextLevelXp(this.level);
+	}
+
+	/**
+	 * Restores HP / SP after loading from NBT (clamped to current max values).
+	 */
+	public void restoreVitals(int savedHp, int savedSp) {
+		this.hp = Math.min(this.maxHp, Math.max(0, savedHp));
+		this.sp = Math.min(this.maxSp, Math.max(0, savedSp));
+	}
+
+	/**
 	 * Advances per-tick timers. Returns true if HUD-visible state changed.
 	 */
 	public boolean tick(long gameTime) {

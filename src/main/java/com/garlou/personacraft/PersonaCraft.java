@@ -2,6 +2,10 @@ package com.garlou.personacraft;
 
 import com.garlou.personacraft.combat.ShadowEncounterManager;
 import com.garlou.personacraft.command.PersonaCommand;
+import com.garlou.personacraft.entity.ShadowEntity;
+import com.garlou.personacraft.entity.ShadowLootHandler;
+import com.garlou.personacraft.entity.ShadowRegistry;
+import com.garlou.personacraft.item.PersonaMaskRegistry;
 import com.garlou.personacraft.persona.HudSnapshotPayload;
 import com.garlou.personacraft.persona.PersonaActionPayload;
 import com.garlou.personacraft.persona.PersonaItems;
@@ -14,6 +18,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +28,7 @@ public class PersonaCraft implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// Network payloads
 		PayloadTypeRegistry.playS2C().register(HudSnapshotPayload.TYPE, HudSnapshotPayload.STREAM_CODEC);
 		PayloadTypeRegistry.playS2C().register(ToastPayload.TYPE, ToastPayload.STREAM_CODEC);
 		PayloadTypeRegistry.playS2C().register(SkillCutInPayload.TYPE, SkillCutInPayload.STREAM_CODEC);
@@ -36,7 +42,18 @@ public class PersonaCraft implements ModInitializer {
 			context.server().execute(() -> PersonaManager.handleManage(context.player(), payload))
 		);
 
+		// Shadow entities (must run before attribute registration)
+		ShadowRegistry.register();
+		FabricDefaultAttributeRegistry.register(ShadowRegistry.SHADOW_BERITH, ShadowEntity.createBaseAttributes());
+		FabricDefaultAttributeRegistry.register(ShadowRegistry.SHADOW_AIGLE,  ShadowEntity.createBaseAttributes());
+		FabricDefaultAttributeRegistry.register(ShadowRegistry.SHADOW_BLACK,  ShadowEntity.createBaseAttributes());
+		ShadowLootHandler.register();
+
+		// Items
 		PersonaItems.register();
+		PersonaMaskRegistry.register();
+
+		// World/combat
 		ShadowEncounterManager.register();
 		PersonaCommand.register();
 

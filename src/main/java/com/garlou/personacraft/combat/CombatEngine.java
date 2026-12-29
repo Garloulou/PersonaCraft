@@ -110,15 +110,19 @@ public final class CombatEngine {
 		boolean anyCritical = false;
 		boolean anyNull = false;
 		boolean anyResist = false;
+		boolean anyRepel = false;
+		boolean anyAbsorb = false;
 		boolean anyKill = false;
 		float totalDamage = 0f;
 		int confidantRank = state.getConfidantRank(activeArcana);
 
 		for (LivingEntity target : targets) {
 			Affinity affinity = ElementalAffinity.evaluate(target, skill.element());
+
 			if (affinity == Affinity.NULL) {
 				anyNull = true;
 				level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.2f);
+				spawnElementParticles(level, skill.element(), target.position().add(0, target.getBbHeight() * 0.6, 0));
 				continue;
 			}
 			boolean technicalHit = ElementalAffinity.isTechnical(target, skill.element());
@@ -129,6 +133,27 @@ public final class CombatEngine {
 			if (batonOneMore) {
 				baseDamage *= 1.25f;
 			}
+
+			if (affinity == Affinity.REPEL) {
+				anyRepel = true;
+				// Reflect full damage back to the caster
+				player.hurt(player.damageSources().magic(), baseDamage);
+				level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9f, 0.7f);
+				spawnElementParticles(level, skill.element(), target.position().add(0, target.getBbHeight() * 0.6, 0));
+				// Reflected particles on the caster too
+				spawnElementParticles(level, skill.element(), player.position().add(0, player.getBbHeight() * 0.6, 0));
+				continue;
+			}
+
+			if (affinity == Affinity.ABSORB) {
+				anyAbsorb = true;
+				// Target heals for the base damage amount
+				target.heal(baseDamage);
+				level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 0.6f);
+				level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.05);
+				continue;
+			}
+
 			float finalDamage = baseDamage * affinity.multiplier();
 			if (technicalHit) {
 				finalDamage *= 1.6f;
@@ -204,6 +229,20 @@ public final class CombatEngine {
 				primaryTarget.getName().getString() + " bloque " + skill.element(),
 				0xFF94A3B8
 			);
+		} else if (anyRepel) {
+			PersonaManager.sendToast(
+				player,
+				"REPEL!",
+				primaryTarget.getName().getString() + " renvoie " + skill.element(),
+				0xFFEF4444
+			);
+		} else if (anyAbsorb) {
+			PersonaManager.sendToast(
+				player,
+				"ABSORB!",
+				primaryTarget.getName().getString() + " absorbe " + skill.element(),
+				0xFF22C55E
+			);
 		}
 
 		StringBuilder msg = new StringBuilder();
@@ -221,6 +260,10 @@ public final class CombatEngine {
 			msg.append(" §7[NULL!]");
 		} else if (anyResist) {
 			msg.append(" §7[RESIST]");
+		} else if (anyRepel) {
+			msg.append(" §c[REPEL!]");
+		} else if (anyAbsorb) {
+			msg.append(" §a[ABSORB!]");
 		} else if (anyKill) {
 			msg.append(" §6[1 MORE!]");
 		}

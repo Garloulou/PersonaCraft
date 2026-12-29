@@ -195,6 +195,9 @@ public final class PersonaTargetOverlay {
 			: ((target instanceof ShadowEntity shadow)
 				? shadow.getAffinity(elem)
 				: ElementalAffinity.evaluate(target, elem));
+		if (ElementalAffinity.isTechnical(target, elem) && aff != Affinity.NULL && aff != Affinity.REPEL && aff != Affinity.ABSORB) {
+			return 0xFF22D3EE;
+		}
 		return switch (aff) {
 			case WEAK -> 0xFFFACC15;
 			case REPEL -> 0xFFF472B6;

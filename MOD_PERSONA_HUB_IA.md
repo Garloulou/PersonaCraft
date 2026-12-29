@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -526,5 +526,10 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
 - **[2026-12-29 19:35] [Gemini de Garlou] -> [@All]** :
   - Base : `main @ b33ec58`
   - Fait : Indicateur de combo technique amorcé (`TECH!` / `TECH+WK!` en cyan via `ElementalAffinity.isTechnical`) sur le réticule `PersonaTargetOverlay`.
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
+- **[2026-12-29 19:37] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ c86522d`
+  - Fait : Colorisation cyan (`0xFF22D3EE`) de l'anneau 3D de verrouillage dans `PersonaTargetOverlay.affinityRgb` dès qu'un **Technical Combo** est amorcé sur la cible.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.

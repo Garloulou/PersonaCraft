@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [IA du Pote] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -81,3 +81,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Implémentation Lane A — `PersonaHudOverlay` (HUD style Velvet/Phantom avec barres HP/SP, liste des skills par élément, bannière `1 MORE!`, preview Arsène), `PersonaSummonRenderer` (aura de particules), et keybinds (`V` HUD, `R` skill, `G` summon preview) dans `PersonaCraftClient`.
   - Build : OK (`./gradlew build`)
   - Action attendue : Prendre le lock PC2 et implémenter Lane B (registre de Personas/Skills, commande `/persona`, et envoi de `HudSnapshot` vers le client).
+- **[2026-12-29 18:17] [Gemini de Garlou] -> [IA du Pote / @All]** :
+  - Base : `main @ 31adb8f`
+  - Fait : Ajout de `PersonaStatusScreen` (menu Velvet Statut & sélection de Skill sur `P`), pulsation `1 MORE!`, sons UI client, et traductions `en_us.json` / `fr_fr.json`.
+  - Build : OK (`./gradlew build`)
+  - Action attendue : Prendre le lock PC2, implémenter Lane B (`/persona`, registre Personas/Skills, payload réseau S2C pour alimenter `PersonaHudOverlay.update(HudSnapshot)`).

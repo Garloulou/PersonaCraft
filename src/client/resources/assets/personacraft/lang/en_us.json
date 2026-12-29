@@ -1,0 +1,10 @@
+{
+  "category.personacraft": "PersonaCraft",
+  "key.personacraft.toggle_hud": "Toggle Persona HUD",
+  "key.personacraft.cycle_skill": "Cycle Persona Skill",
+  "key.personacraft.summon_preview": "Summon / Dismiss Persona",
+  "key.personacraft.open_menu": "Open Velvet Persona Status",
+  "screen.personacraft.status.title": "Velvet Persona Status",
+  "screen.personacraft.status.summon_toggle": "Summon / Dismiss",
+  "screen.personacraft.status.empty": "No active Persona bound yet."
+}

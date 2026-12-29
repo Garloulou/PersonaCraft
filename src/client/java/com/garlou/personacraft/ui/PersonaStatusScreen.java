@@ -1,0 +1,152 @@
+package com.garlou.personacraft.ui;
+
+import com.garlou.personacraft.contract.HudSnapshot;
+import com.garlou.personacraft.contract.PersonaData;
+import com.garlou.personacraft.contract.SkillData;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Lane A (PC1 - UI & Client) Velvet Room / Persona Status & Skill Deck Screen.
+ */
+public class PersonaStatusScreen extends Screen {
+	private static final int CARD_W = 300;
+	private static final int CARD_H = 186;
+	private static final int COLOR_BG_OVERLAY = 0xAA07080D;
+	private static final int COLOR_CARD_BG = 0xEE0D0F18;
+	private static final int COLOR_BORDER = 0xFF283048;
+	private static final int COLOR_CRIMSON = 0xFFE63946;
+	private static final int COLOR_VELVET = 0xFF3A86FF;
+	private static final int COLOR_GOLD = 0xFFFACC15;
+	private static final int COLOR_TEXT = 0xFFF8FAFC;
+	private static final int COLOR_MUTED = 0xFF94A3B8;
+
+	private int cardLeft;
+	private int cardTop;
+
+	public PersonaStatusScreen() {
+		super(Component.translatable("screen.personacraft.status.title"));
+	}
+
+	@Override
+	protected void init() {
+		this.cardLeft = (this.width - CARD_W) / 2;
+		this.cardTop = (this.height - CARD_H) / 2;
+
+		this.addRenderableWidget(
+			Button.builder(Component.translatable("screen.personacraft.status.summon_toggle"), btn -> PersonaHudOverlay.toggleDemoSummon())
+				.bounds(cardLeft + 14, cardTop + CARD_H - 30, 128, 20)
+				.build()
+		);
+
+		this.addRenderableWidget(
+			Button.builder(Component.translatable("gui.done"), btn -> this.onClose())
+				.bounds(cardLeft + CARD_W - 84, cardTop + CARD_H - 30, 70, 20)
+				.build()
+		);
+	}
+
+	@Override
+	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+		guiGraphics.fill(0, 0, this.width, this.height, COLOR_BG_OVERLAY);
+
+		// Main Velvet/Phantom card
+		guiGraphics.fill(cardLeft - 2, cardTop - 2, cardLeft + CARD_W + 2, cardTop + CARD_H + 2, COLOR_BORDER);
+		guiGraphics.fill(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H, COLOR_CARD_BG);
+		guiGraphics.fill(cardLeft, cardTop, cardLeft + 4, cardTop + CARD_H, COLOR_CRIMSON);
+
+		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
+		PersonaData persona = snapshot.activePersona();
+
+		// Title bar
+		String modeBadge = PersonaHudOverlay.isLiveData() ? "LIVE" : "PREVIEW";
+		guiGraphics.drawString(this.font, "VELVET PERSONA STATUS", cardLeft + 14, cardTop + 10, COLOR_TEXT, true);
+		guiGraphics.drawString(this.font, modeBadge, cardLeft + CARD_W - this.font.width(modeBadge) - 12, cardTop + 10, COLOR_VELVET, true);
+		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, COLOR_BORDER);
+
+		if (persona == null) {
+			guiGraphics.drawCenteredString(this.font, Component.translatable("screen.personacraft.status.empty"), this.width / 2, cardTop + 80, COLOR_MUTED);
+			super.render(guiGraphics, mouseX, mouseY, partialTick);
+			return;
+		}
+
+		// Left column: Persona Identity & Stats
+		int leftX = cardLeft + 14;
+		int colY = cardTop + 34;
+		guiGraphics.drawString(this.font, persona.displayName().toUpperCase(), leftX, colY, COLOR_GOLD, true);
+		guiGraphics.drawString(this.font, persona.arcana().name() + " ARCANA", leftX, colY + 12, COLOR_MUTED, false);
+		guiGraphics.drawString(this.font, "LV. " + persona.level(), leftX, colY + 26, COLOR_TEXT, true);
+
+		// XP Bar
+		int xpBarW = 118;
+		float xpRatio = persona.nextLevelXp() > 0 ? Math.clamp((float) persona.currentXp() / persona.nextLevelXp(), 0.0f, 1.0f) : 0.0f;
+		guiGraphics.drawString(this.font, "EXP " + persona.currentXp() + "/" + persona.nextLevelXp(), leftX, colY + 42, COLOR_MUTED, false);
+		guiGraphics.fill(leftX, colY + 53, leftX + xpBarW, colY + 58, 0xFF1E293B);
+		guiGraphics.fill(leftX, colY + 53, leftX + Math.round(xpBarW * xpRatio), colY + 58, COLOR_GOLD);
+
+		// HP & SP summary
+		guiGraphics.drawString(this.font, "HP: " + snapshot.hp() + " / " + snapshot.maxHp(), leftX, colY + 68, COLOR_CRIMSON, false);
+		guiGraphics.drawString(this.font, "SP: " + snapshot.sp() + " / " + snapshot.maxSp(), leftX, colY + 80, 0xFF38BDF8, false);
+
+		String stateText = snapshot.summoned() ? "STATE: SUMMONED" : "STATE: STANDBY";
+		guiGraphics.drawString(this.font, stateText, leftX, colY + 96, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
+
+		// Vertical divider
+		int rightX = cardLeft + 148;
+		guiGraphics.fill(rightX - 8, cardTop + 32, rightX - 7, cardTop + CARD_H - 38, COLOR_BORDER);
+
+		// Right column: Skill Deck
+		guiGraphics.drawString(this.font, "SKILL DECK", rightX, colY, COLOR_TEXT, true);
+		List<SkillData> skills = persona.skills();
+		int skillY = colY + 16;
+		for (int i = 0; i < Math.min(skills.size(), 6); i++) {
+			SkillData skill = skills.get(i);
+			boolean selected = (i == snapshot.selectedSkillIndex());
+			boolean hovered = mouseX >= rightX && mouseX <= cardLeft + CARD_W - 14 && mouseY >= skillY - 2 && mouseY <= skillY + 14;
+
+			if (selected || hovered) {
+				guiGraphics.fill(rightX - 2, skillY - 2, cardLeft + CARD_W - 14, skillY + 14, selected ? 0x55E63946 : 0x333A86FF);
+			}
+
+			int elemColor = PersonaHudOverlay.elementColor(skill.element());
+			guiGraphics.fill(rightX, skillY + 1, rightX + 4, skillY + 11, elemColor);
+
+			String name = skill.unlocked() ? skill.displayName() : "???";
+			guiGraphics.drawString(this.font, name, rightX + 8, skillY + 2, selected ? COLOR_TEXT : COLOR_MUTED, false);
+
+			String sp = skill.spCost() > 0 ? skill.spCost() + " SP" : "FREE";
+			guiGraphics.drawString(this.font, sp, cardLeft + CARD_W - 18 - this.font.width(sp), skillY + 2, 0xFF38BDF8, false);
+			skillY += 18;
+		}
+
+		super.render(guiGraphics, mouseX, mouseY, partialTick);
+	}
+
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (button == 0) {
+			HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
+			if (snapshot.activePersona() != null) {
+				int rightX = cardLeft + 148;
+				int skillY = cardTop + 50;
+				List<SkillData> skills = snapshot.activePersona().skills();
+				for (int i = 0; i < Math.min(skills.size(), 6); i++) {
+					if (mouseX >= rightX && mouseX <= cardLeft + CARD_W - 14 && mouseY >= skillY - 2 && mouseY <= skillY + 14) {
+						PersonaHudOverlay.selectSkill(i);
+						return true;
+					}
+					skillY += 18;
+				}
+			}
+		}
+		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+}

@@ -1,0 +1,10 @@
+{
+  "category.personacraft": "PersonaCraft",
+  "key.personacraft.toggle_hud": "Afficher/Masquer le HUD Persona",
+  "key.personacraft.cycle_skill": "Changer de Skill",
+  "key.personacraft.summon_preview": "Invoquer / Renvoyer le Persona",
+  "key.personacraft.open_menu": "Ouvrir le Statut Persona",
+  "screen.personacraft.status.title": "Statut Velvet Persona",
+  "screen.personacraft.status.summon_toggle": "Invoquer / Renvoyer",
+  "screen.personacraft.status.empty": "Aucun Persona actif pour le moment."
+}

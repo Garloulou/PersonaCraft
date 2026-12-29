@@ -76,6 +76,20 @@ public final class PersonaHudOverlay {
 		demoSkillIndex = (demoSkillIndex + 1) % snapshot.activePersona().skills().size();
 	}
 
+	public static void selectSkill(int index) {
+		HudSnapshot snapshot = getSnapshot();
+		if (snapshot.activePersona() == null || snapshot.activePersona().skills().isEmpty()) {
+			return;
+		}
+		if (index >= 0 && index < snapshot.activePersona().skills().size()) {
+			demoSkillIndex = index;
+		}
+	}
+
+	public static boolean isLiveData() {
+		return liveSnapshot.activePersona() != null;
+	}
+
 	public static void toggleDemoSummon() {
 		demoSummoned = !demoSummoned;
 	}
@@ -151,7 +165,9 @@ public final class PersonaHudOverlay {
 		// 1 MORE! Banner
 		if (snapshot.oneMoreTicks() > 0) {
 			int bannerY = y + panelHeight + 4;
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY, x + PANEL_WIDTH, bannerY + 13, COLOR_ACCENT_CRIMSON);
+			boolean pulse = ((System.currentTimeMillis() / 220L) % 2L) == 0L;
+			int bannerBg = pulse ? COLOR_ACCENT_CRIMSON : 0xFFB91C1C;
+			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY, x + PANEL_WIDTH, bannerY + 13, bannerBg);
 			guiGraphics.drawString(font, "1 MORE!", x + PANEL_WIDTH - 54, bannerY + 3, COLOR_GOLD, true);
 		}
 	}
@@ -172,7 +188,7 @@ public final class PersonaHudOverlay {
 		guiGraphics.drawString(font, valText, x + width - font.width(valText), y + 1, COLOR_TEXT_MAIN, false);
 	}
 
-	private static int elementColor(Element element) {
+	public static int elementColor(Element element) {
 		return switch (element) {
 			case FIRE -> 0xFFF97316;
 			case ICE -> 0xFF38BDF8;

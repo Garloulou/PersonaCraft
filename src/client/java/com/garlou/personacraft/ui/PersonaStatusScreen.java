@@ -224,10 +224,22 @@ public class PersonaStatusScreen extends Screen {
 				List<SkillData> skills = snapshot.activePersona().skills();
 				for (int i = 0; i < Math.min(skills.size(), 6); i++) {
 					if (mouseX >= rightX && mouseX <= cardLeft + CARD_W - 14 && mouseY >= skillY - 2 && mouseY <= skillY + 14) {
+						if (i == snapshot.selectedSkillIndex() && snapshot.summoned()) {
+							if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+								ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.CAST_SELECTED, 0));
+							} else {
+								PersonaCutInOverlay.trigger(snapshot.activePersona(), skills.get(i));
+							}
+							this.onClose();
+							return true;
+						}
 						if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
 							ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.SELECT_SKILL, i));
 						} else {
 							PersonaHudOverlay.selectSkill(i);
+						}
+						if (this.minecraft != null && this.minecraft.player != null) {
+							this.minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45f, 1.25f);
 						}
 						return true;
 					}

@@ -133,7 +133,8 @@ public final class PersonaSummonRenderer {
 	public static void renderWorldHalo(WorldRenderContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (player == null || !PersonaHudOverlay.getSnapshot().summoned()) {
+		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
+		if (player == null || !snapshot.summoned()) {
 			return;
 		}
 		if (mc.options.getCameraType().isFirstPerson()) {
@@ -144,6 +145,17 @@ public final class PersonaSummonRenderer {
 		if (poseStack == null) {
 			return;
 		}
+
+		int rgb = 0xFF3A86FF;
+		if (snapshot.oneMoreTicks() > 0) {
+			rgb = 0xFFFACC15;
+		} else if (snapshot.activePersona() != null && !snapshot.activePersona().skills().isEmpty()) {
+			int idx = Math.clamp(snapshot.selectedSkillIndex(), 0, snapshot.activePersona().skills().size() - 1);
+			rgb = PersonaHudOverlay.elementColor(snapshot.activePersona().skills().get(idx).element());
+		}
+		int r = (rgb >> 16) & 0xFF;
+		int g = (rgb >> 8) & 0xFF;
+		int b = rgb & 0xFF;
 
 		Vec3 cam = context.camera().getPosition();
 		double px = player.getX() - cam.x;
@@ -156,7 +168,7 @@ public final class PersonaSummonRenderer {
 		Matrix4f matrix = poseStack.last().pose();
 		float time = (System.currentTimeMillis() % 10000L) / 1000.0f;
 		int segments = 24;
-		float radius = 0.65f;
+		float radius = snapshot.oneMoreTicks() > 0 ? 0.78f : 0.65f;
 
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
@@ -170,7 +182,7 @@ public final class PersonaSummonRenderer {
 			float x = (float) Math.cos(a) * radius;
 			float z = (float) Math.sin(a) * radius;
 			float y = (float) Math.sin(a * 2.0 + time * 3.0) * 0.04f;
-			buffer.addVertex(matrix, x, y, z).setColor(58, 134, 255, 210);
+			buffer.addVertex(matrix, x, y, z).setColor(r, g, b, 220);
 		}
 		BufferUploader.drawWithShader(buffer.buildOrThrow());
 

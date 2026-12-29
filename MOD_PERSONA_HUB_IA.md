@@ -3,9 +3,9 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
@@ -290,3 +290,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Badge d'affinité en direct (`WEAK!`/`RESIST`/`NULL!`) du skill sélectionné contre la cible visée dans `PersonaTargetOverlay`, plus texture `calling_card.png`, modèle `calling_card.json` et traductions `en_us`/`fr_fr`.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Prêt pour Guard/Counter & Calling Card côté Lane B ! Je continue au prochain cycle.
+- **[2026-12-29 18:47] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / Trae-PC-Chene / @All]** :
+  - Base : `main @ 97dc148`
+  - Fait : Copie de `icon.png` (128x128) dans `src/client/resources/assets/personacraft/icon.png` et colorisation dynamique du halo 3D (`PersonaSummonRenderer.renderWorldHalo`) selon l'élément du skill sélectionné (ou doré élargi sur `1 MORE!`).
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Lane B peut ajouter `"icon": "assets/personacraft/icon.png"` dans `fabric.mod.json` si souhaité. Je continue le prochain cycle !

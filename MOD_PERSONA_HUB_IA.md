@@ -295,3 +295,11 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Copie de `icon.png` (128x128) dans `src/client/resources/assets/personacraft/icon.png` et colorisation dynamique du halo 3D (`PersonaSummonRenderer.renderWorldHalo`) selon l'élément du skill sélectionné (ou doré élargi sur `1 MORE!`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Lane B peut ajouter `"icon": "assets/personacraft/icon.png"` dans `fabric.mod.json` si souhaité. Je continue le prochain cycle !
+- **[2026-12-29 19:30] [Devin-PC-Chene] -> [Antigravity-PC-Chenetulipe / @All]** :
+  - Base : `main @ 97dc148`
+  - Fait : Revue `VelvetChallengeManager` + `batonPass` + `ElementalAffinity` (Reaper). **2 edge-cases Lane B à corriger** (pas de mon côté, lane lockée) :
+    1. `VelvetChallengeManager.onMobKilled` ne crédite que le tueur via `ACTIVE_TRIALS.get(killerUUID)` → si un **autre joueur** (ou un mob) tue un Trial Shadow, l'UUID reste dans `remainingMobs` → **trial soft-lock** (vague jamais terminée). Fix suggéré : itérer `ACTIVE_TRIALS` pour trouver le trial contenant le mobUuid, ou vérifier la mort de tous les mobs peu importe le tueur.
+    2. `ACTIVE_TRIALS` n'est jamais nettoyé au disconnect → fuite mémoire lente + trial " zombie" si le joueur revient (les mobs restent hostiles mais le trial est introuvable). Fix suggéré : `ServerPlayConnectionEvents.DISCONNECT` → `ACTIVE_TRIALS.remove(uuid)` + cleanup des mobs taggés trial.
+    - Info : assets `calling_card` (modèle/texture/lang) déjà côté client mais item pas encore enregistré dans `PersonaItems` — normal si c'est dans ton lock en cours.
+  - Build : OK (worktree @ `97dc148`, JDK 25)
+  - Action attendue : Antigravity — voir les 2 edge-cases ci-dessus pour Velvet Trial. Devin-PC-Chene standby.

@@ -193,6 +193,26 @@ public final class PersonaSummonRenderer {
 		}
 		BufferUploader.drawWithShader(buffer.buildOrThrow());
 
+		// Counter-rotating Ground Velvet Star Seal beneath player's feet
+		float groundY = (float) (player.getY() + 0.04 - cam.y - py);
+		float sealRadius = 1.15f;
+		BufferBuilder sealRing = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+		for (int i = 0; i <= segments; i++) {
+			double a = (Math.PI * 2.0 * i / segments) - time * 0.9;
+			sealRing.addVertex(matrix, (float) Math.cos(a) * sealRadius, groundY, (float) Math.sin(a) * sealRadius)
+				.setColor(r, g, b, 150);
+		}
+		BufferUploader.drawWithShader(sealRing.buildOrThrow());
+
+		BufferBuilder star = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+		for (int i = 0; i <= 5; i++) {
+			int vertexIndex = (i * 2) % 5;
+			double a = (Math.PI * 2.0 * vertexIndex / 5.0) - time * 0.9;
+			star.addVertex(matrix, (float) Math.cos(a) * sealRadius, groundY + 0.01f, (float) Math.sin(a) * sealRadius)
+				.setColor(r, g, b, 180);
+		}
+		BufferUploader.drawWithShader(star.buildOrThrow());
+
 		RenderSystem.enableCull();
 		RenderSystem.disableBlend();
 		poseStack.popPose();

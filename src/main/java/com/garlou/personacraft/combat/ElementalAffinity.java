@@ -32,6 +32,15 @@ public final class ElementalAffinity {
 		if (element == Element.ALMIGHTY || element == Element.SUPPORT) {
 			return Affinity.NORMAL;
 		}
+		if (target.getTags().contains(ShadowEncounterManager.REAPER_TAG)) {
+			if (element == Element.BLESS) {
+				return Affinity.WEAK;
+			}
+			if (element == Element.PHYSICAL || element == Element.CURSE) {
+				return Affinity.RESIST;
+			}
+			return Affinity.NORMAL;
+		}
 		if (target.fireImmune()) {
 			if (element == Element.FIRE) {
 				return Affinity.NULL;

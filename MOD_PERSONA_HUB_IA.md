@@ -5,6 +5,8 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) -- Lane A

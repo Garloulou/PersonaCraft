@@ -106,10 +106,13 @@ public final class CombatEngine {
 			: List.of(primaryTarget);
 
 		boolean anyWeakness = false;
+		boolean anyTechnical = false;
+		boolean anyCritical = false;
 		boolean anyNull = false;
 		boolean anyResist = false;
 		boolean anyKill = false;
 		float totalDamage = 0f;
+		int confidantRank = state.getConfidantRank(activeArcana);
 
 		for (LivingEntity target : targets) {
 			Affinity affinity = ElementalAffinity.evaluate(target, skill.element());
@@ -118,11 +121,23 @@ public final class CombatEngine {
 				level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.2f);
 				continue;
 			}
+			boolean technicalHit = ElementalAffinity.isTechnical(target, skill.element());
+			boolean criticalHit = skill.element() == Element.PHYSICAL
+				&& level.getRandom().nextFloat() < (0.20f + confidantRank * 0.02f);
+
 			float baseDamage = (skill.basePower() * 0.25f + state.getLevel() * 0.45f) * ArcanaPassives.damageMultiplier(activeArcana);
 			if (batonOneMore) {
 				baseDamage *= 1.25f;
 			}
 			float finalDamage = baseDamage * affinity.multiplier();
+			if (technicalHit) {
+				finalDamage *= 1.6f;
+				anyTechnical = true;
+			}
+			if (criticalHit) {
+				finalDamage *= 1.5f;
+				anyCritical = true;
+			}
 			totalDamage += finalDamage;
 
 			if (skill.element() == Element.PHYSICAL) {
@@ -144,13 +159,13 @@ public final class CombatEngine {
 			}
 		}
 
-		level.playSound(null, primaryTarget.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, anyWeakness ? 1.45f : 1.0f);
+		level.playSound(null, primaryTarget.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, (anyWeakness || anyTechnical || anyCritical) ? 1.45f : 1.0f);
 
 		int rawXpGain = anyNull && totalDamage == 0f ? 0 : (anyKill ? 75 : 25) * targets.size();
 		int xpGain = Math.round(rawXpGain * ArcanaPassives.xpMultiplier(activeArcana));
 		int levelsGained = state.addXp(xpGain);
 
-		if (anyWeakness || anyKill) {
+		if (anyWeakness || anyTechnical || anyCritical || anyKill) {
 			state.triggerOneMore(ONE_MORE_DURATION_TICKS);
 		}
 
@@ -160,6 +175,20 @@ public final class CombatEngine {
 				"LEVEL UP!",
 				state.getActivePersona().name() + " Lv." + state.getLevel(),
 				0xFFA855F7
+			);
+		} else if (anyTechnical) {
+			PersonaManager.sendToast(
+				player,
+				"TECHNICAL! 1 MORE!",
+				skill.name() + " -> " + primaryTarget.getName().getString(),
+				0xFF38BDF8
+			);
+		} else if (anyCritical) {
+			PersonaManager.sendToast(
+				player,
+				"CRITICAL! 1 MORE!",
+				skill.name() + " -> " + primaryTarget.getName().getString(),
+				0xFFFACC15
 			);
 		} else if (anyWeakness) {
 			PersonaManager.sendToast(
@@ -182,7 +211,11 @@ public final class CombatEngine {
 			skill.name(),
 			targets.size() > 1 ? primaryTarget.getName().getString() + " (+" + (targets.size() - 1) + ")" : primaryTarget.getName().getString(),
 			totalDamage));
-		if (anyWeakness) {
+		if (anyTechnical) {
+			msg.append(" §b[TECHNICAL! 1 MORE!]");
+		} else if (anyCritical) {
+			msg.append(" §6[CRITICAL! 1 MORE!]");
+		} else if (anyWeakness) {
 			msg.append(" §6[WEAK! 1 MORE!]");
 		} else if (anyNull && totalDamage == 0f) {
 			msg.append(" §7[NULL!]");

@@ -2,6 +2,7 @@ package com.garlou.personacraft.combat;
 
 import com.garlou.personacraft.persona.Element;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -79,5 +80,17 @@ public final class ElementalAffinity {
 			}
 		}
 		return Affinity.NORMAL;
+	}
+
+	public static boolean isTechnical(LivingEntity target, Element element) {
+		return switch (element) {
+			case PSYCHIC -> target.hasEffect(MobEffects.GLOWING)
+				|| target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)
+				|| target.hasEffect(MobEffects.LEVITATION);
+			case NUCLEAR -> target.isOnFire() || target.hasEffect(MobEffects.WEAKNESS);
+			case WIND -> target.isOnFire();
+			case ICE -> target.isInWaterOrRain();
+			default -> false;
+		};
 	}
 }

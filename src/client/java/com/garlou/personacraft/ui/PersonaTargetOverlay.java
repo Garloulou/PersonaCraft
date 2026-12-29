@@ -151,7 +151,7 @@ public final class PersonaTargetOverlay {
 		}
 	}
 
-	private static LivingEntity findTarget(Minecraft mc) {
+	public static LivingEntity findTarget(Minecraft mc) {
 		Entity camera = mc.getCameraEntity();
 		if (camera == null) {
 			return null;

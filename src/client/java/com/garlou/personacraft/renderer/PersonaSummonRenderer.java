@@ -4,6 +4,7 @@ import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.entity.ShadowEntity;
 import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
+import com.garlou.personacraft.ui.PersonaTargetOverlay;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -144,12 +145,42 @@ public final class PersonaSummonRenderer {
 		if (player == null || !snapshot.summoned()) {
 			return;
 		}
-		if (mc.options.getCameraType().isFirstPerson()) {
-			return;
-		}
 
 		PoseStack poseStack = context.matrixStack();
 		if (poseStack == null) {
+			return;
+		}
+
+		Vec3 cam = context.camera().getPosition();
+		float time = (System.currentTimeMillis() % 10000L) / 1000.0f;
+		int segments = 24;
+		Tesselator tesselator = Tesselator.getInstance();
+
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.disableCull();
+		RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+		// Target Lock-On Ring (visible in both 1st and 3rd person)
+		LivingEntity target = PersonaTargetOverlay.findTarget(mc);
+		if (target != null) {
+			poseStack.pushPose();
+			poseStack.translate(target.getX() - cam.x, target.getY() + 0.05 - cam.y, target.getZ() - cam.z);
+			Matrix4f tMat = poseStack.last().pose();
+			float tRadius = Math.max(0.65f, target.getBbWidth() * 0.85f);
+			BufferBuilder tBuf = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+			for (int i = 0; i <= segments; i++) {
+				double a = (Math.PI * 2.0 * i / segments) + time * 2.2;
+				tBuf.addVertex(tMat, (float) Math.cos(a) * tRadius, 0.0f, (float) Math.sin(a) * tRadius)
+					.setColor(230, 57, 70, 220);
+			}
+			BufferUploader.drawWithShader(tBuf.buildOrThrow());
+			poseStack.popPose();
+		}
+
+		if (mc.options.getCameraType().isFirstPerson()) {
+			RenderSystem.enableCull();
+			RenderSystem.disableBlend();
 			return;
 		}
 
@@ -164,7 +195,6 @@ public final class PersonaSummonRenderer {
 		int g = (rgb >> 8) & 0xFF;
 		int b = rgb & 0xFF;
 
-		Vec3 cam = context.camera().getPosition();
 		double px = player.getX() - cam.x;
 		double py = player.getY() + player.getBbHeight() + 0.45 - cam.y;
 		double pz = player.getZ() - cam.z;
@@ -173,16 +203,8 @@ public final class PersonaSummonRenderer {
 		poseStack.translate(px, py, pz);
 
 		Matrix4f matrix = poseStack.last().pose();
-		float time = (System.currentTimeMillis() % 10000L) / 1000.0f;
-		int segments = 24;
 		float radius = snapshot.oneMoreTicks() > 0 ? 0.78f : 0.65f;
 
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.disableCull();
-		RenderSystem.setShader(GameRenderer::getPositionColorShader);
-
-		Tesselator tesselator = Tesselator.getInstance();
 		BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 		for (int i = 0; i <= segments; i++) {
 			double a = (Math.PI * 2.0 * i / segments) + time * 1.6;

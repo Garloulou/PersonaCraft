@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -55,6 +56,9 @@ public final class PersonaCommand {
 				.executes(ctx -> restore(ctx.getSource())))
 			.then(Commands.literal("allout")
 				.executes(ctx -> allOutAttack(ctx.getSource())))
+			.then(Commands.literal("baton")
+				.then(Commands.argument("target", EntityArgument.player())
+					.executes(ctx -> batonPass(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))))
 			.then(Commands.literal("shadow")
 				.executes(ctx -> spawnShadow(ctx.getSource(), 1))
 				.then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
@@ -238,6 +242,15 @@ public final class PersonaCommand {
 			return 0;
 		}
 		return CombatEngine.performAllOutAttack(player) ? 1 : 0;
+	}
+
+	private static int batonPass(CommandSourceStack source, ServerPlayer target) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		return CombatEngine.batonPass(player, target) ? 1 : 0;
 	}
 
 	private static int spawnShadow(CommandSourceStack source, int tier) {

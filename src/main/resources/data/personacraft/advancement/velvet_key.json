@@ -1,0 +1,21 @@
+{
+  "parent": "personacraft:root",
+  "display": {
+    "icon": { "id": "personacraft:velvet_key" },
+    "title": "Velvet Invitation",
+    "description": "Craft a Velvet Key to open a Velvet Challenge Trial",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "personacraft:velvet_key" }
+        ]
+      }
+    }
+  }
+}

@@ -290,6 +290,37 @@ public final class CombatEngine {
 		return true;
 	}
 
+	public static boolean batonPass(ServerPlayer passer, ServerPlayer receiver) {
+		if (passer.getUUID().equals(receiver.getUUID())) {
+			passer.sendSystemMessage(Component.literal("§c[PersonaCraft] Impossible de passer le Baton à soi-même."));
+			return false;
+		}
+		if (passer.distanceToSqr(receiver) > 256.0) {
+			passer.sendSystemMessage(Component.literal("§c[PersonaCraft] Coéquipier trop loin (> 16 blocs)."));
+			return false;
+		}
+		PlayerPersonaState passerState = PersonaManager.getOrCreate(passer);
+		if (passerState.getOneMoreTicks() <= 0) {
+			passer.sendSystemMessage(Component.literal("§c[PersonaCraft] Baton Pass disponible uniquement pendant un 1 MORE!"));
+			return false;
+		}
+		passerState.consumeOneMore();
+		PersonaManager.markDirty(passer);
+		PersonaManager.syncToClient(passer);
+
+		PlayerPersonaState receiverState = PersonaManager.getOrCreate(receiver);
+		receiverState.triggerOneMore(100);
+		receiverState.heal(0, 15);
+		receiver.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0, true, false));
+		PersonaManager.markDirty(receiver);
+		PersonaManager.syncToClient(receiver);
+
+		passer.serverLevel().playSound(null, receiver.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.9f, 1.4f);
+		PersonaManager.sendToast(passer, "BATON PASS!", "Passé à " + receiver.getName().getString(), 0xFF38BDF8);
+		PersonaManager.sendToast(receiver, "BATON PASS!", "De " + passer.getName().getString() + " (+15 SP, +25% DMG)", 0xFF38BDF8);
+		return true;
+	}
+
 	private static LivingEntity findTargetInFront(ServerPlayer player) {
 		Vec3 eyePos = player.getEyePosition();
 		Vec3 look = player.getLookAngle().normalize();

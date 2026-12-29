@@ -1,6 +1,7 @@
 package com.garlou.personacraft.persona;
 
 import com.garlou.personacraft.PersonaCraft;
+import com.garlou.personacraft.combat.VelvetChallengeManager;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +25,7 @@ public final class PersonaItems {
 	public static final Item PHANTOM_MASK = register("phantom_mask", new PhantomMaskItem(new Item.Properties().stacksTo(1)));
 	public static final Item VELVET_SP_DROP = register("velvet_sp_drop", new VelvetSpDropItem(new Item.Properties().stacksTo(16)));
 	public static final Item VELVET_SKILL_CARD = register("velvet_skill_card", new VelvetSkillCardItem(new Item.Properties().stacksTo(16)));
+	public static final Item VELVET_KEY = register("velvet_key", new VelvetKeyItem(new Item.Properties().stacksTo(4)));
 
 	private PersonaItems() {
 	}
@@ -41,6 +43,7 @@ public final class PersonaItems {
 			entries.accept(PHANTOM_MASK);
 			entries.accept(VELVET_SP_DROP);
 			entries.accept(VELVET_SKILL_CARD);
+			entries.accept(VELVET_KEY);
 		});
 	}
 
@@ -122,6 +125,28 @@ public final class PersonaItems {
 					stack.shrink(1);
 				}
 				player.getCooldowns().addCooldown(this, 20);
+			}
+			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+		}
+	}
+
+	private static final class VelvetKeyItem extends Item {
+		private VelvetKeyItem(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+			ItemStack stack = player.getItemInHand(hand);
+			if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+				if (VelvetChallengeManager.startTrial(serverPlayer)) {
+					if (!player.getAbilities().instabuild) {
+						stack.shrink(1);
+					}
+					player.getCooldowns().addCooldown(this, 60);
+				} else {
+					VelvetChallengeManager.showStatus(serverPlayer);
+				}
 			}
 			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
 		}

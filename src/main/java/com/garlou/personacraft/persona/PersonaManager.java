@@ -70,6 +70,19 @@ public final class PersonaManager {
 				sendToast(player, "RESTORED!", "HP & SP au maximum", 0xFF4ADE80);
 			}
 			case ALL_OUT_ATTACK -> CombatEngine.performAllOutAttack(player);
+			case AWAKEN -> {
+				Persona current = state.getActivePersona();
+				Persona evolved = PersonaEvolutionRegistry.getAwakenedForm(current.id()).orElse(null);
+				if (evolved == null || state.getLevel() < PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL) {
+					return;
+				}
+				state.equip(evolved);
+				state.setSummoned(true);
+				state.applyArcanaBurst(evolved.arcana());
+				markDirty(player);
+				syncToClient(player);
+				sendToast(player, "SECOND AWAKENING!", current.name() + " -> " + evolved.name() + " !", 0xFFFACC15);
+			}
 		}
 	}
 
@@ -99,6 +112,7 @@ public final class PersonaManager {
 				}
 				state.equip(result);
 				state.addXp(150);
+				state.applyArcanaBurst(result.arcana());
 				markDirty(player);
 				syncToClient(player);
 				sendToast(

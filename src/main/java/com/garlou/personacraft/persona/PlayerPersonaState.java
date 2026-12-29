@@ -9,6 +9,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -32,6 +33,7 @@ public final class PlayerPersonaState {
 	private int oneMoreTicks;
 	private final Map<String, Integer> skillCooldowns = new HashMap<>();
 	private final Set<String> unlockedPersonas = new LinkedHashSet<>();
+	private final Map<Arcana, Integer> confidantRanks = new EnumMap<>(Arcana.class);
 
 	public PlayerPersonaState(Persona starter) {
 		unlockedPersonas.add("arsene");
@@ -108,6 +110,25 @@ public final class PlayerPersonaState {
 
 	public Set<String> getUnlockedPersonas() {
 		return Collections.unmodifiableSet(unlockedPersonas);
+	}
+
+	public int getConfidantRank(Arcana arcana) {
+		return confidantRanks.getOrDefault(arcana, 1);
+	}
+
+	public int rankUpConfidant(Arcana arcana) {
+		int current = getConfidantRank(arcana);
+		if (current >= 10) {
+			return 10;
+		}
+		int next = current + 1;
+		confidantRanks.put(arcana, next);
+		return next;
+	}
+
+	public int applyArcanaBurst(Arcana arcana) {
+		int bonusXp = getConfidantRank(arcana) * 35;
+		return addXp(bonusXp);
 	}
 
 	public void triggerOneMore(int ticks) {
@@ -263,6 +284,11 @@ public final class PlayerPersonaState {
 			unlockedList.add(StringTag.valueOf(id));
 		}
 		tag.put("unlockedPersonas", unlockedList);
+		CompoundTag ranksTag = new CompoundTag();
+		for (Map.Entry<Arcana, Integer> entry : confidantRanks.entrySet()) {
+			ranksTag.putInt(entry.getKey().name(), entry.getValue());
+		}
+		tag.put("confidantRanks", ranksTag);
 		return tag;
 	}
 
@@ -274,6 +300,16 @@ public final class PlayerPersonaState {
 			ListTag list = tag.getList("unlockedPersonas", Tag.TAG_STRING);
 			for (int i = 0; i < list.size(); i++) {
 				state.unlockedPersonas.add(list.getString(i));
+			}
+		}
+		if (tag.contains("confidantRanks", Tag.TAG_COMPOUND)) {
+			CompoundTag ranksTag = tag.getCompound("confidantRanks");
+			for (String key : ranksTag.getAllKeys()) {
+				try {
+					Arcana arcana = Arcana.valueOf(key);
+					state.confidantRanks.put(arcana, Math.max(1, Math.min(10, ranksTag.getInt(key))));
+				} catch (IllegalArgumentException ignored) {
+				}
 			}
 		}
 		if (tag.contains("level")) {

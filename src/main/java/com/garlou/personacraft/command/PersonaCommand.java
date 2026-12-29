@@ -64,6 +64,8 @@ public final class PersonaCommand {
 				.executes(ctx -> showCompendium(ctx.getSource())))
 			.then(Commands.literal("awaken")
 				.executes(ctx -> awakenPersona(ctx.getSource())))
+			.then(Commands.literal("confidant")
+				.executes(ctx -> showConfidants(ctx.getSource())))
 			.then(Commands.literal("xp")
 				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 10000))
 					.executes(ctx -> addXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
@@ -305,6 +307,26 @@ public final class PersonaCommand {
 		source.sendSuccess(() -> Component.literal(
 			String.format("§6[PersonaCraft] ÉVEIL ULTIME ! §e%s §fdevient §b%s §7(%s) !", current.name(), evolved.name(), evolved.arcana())
 		), false);
+		return 1;
+	}
+
+	private static int showConfidants(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		var activeArcana = state.getActivePersona().arcana();
+		source.sendSuccess(() -> Component.literal("§b[Confidant Ranks] Arcana Bonds :"), false);
+		for (var arcana : com.garlou.personacraft.persona.Arcana.values()) {
+			int rank = state.getConfidantRank(arcana);
+			if (rank > 1 || arcana == activeArcana) {
+				source.sendSuccess(() -> Component.literal(
+					String.format("§e- %s : §fRank %d/10 %s", arcana.name(), rank, arcana == activeArcana ? "§a(Active)" : "")
+				), false);
+			}
+		}
 		return 1;
 	}
 

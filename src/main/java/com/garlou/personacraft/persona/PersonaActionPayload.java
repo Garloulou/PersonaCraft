@@ -16,7 +16,8 @@ public record PersonaActionPayload(Action action, int arg) implements CustomPack
 		SELECT_SKILL,
 		TOGGLE_SUMMON,
 		RESTORE,
-		ALL_OUT_ATTACK
+		ALL_OUT_ATTACK,
+		AWAKEN
 	}
 
 	public static final Type<PersonaActionPayload> TYPE = new Type<>(

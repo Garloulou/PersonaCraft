@@ -6,6 +6,7 @@
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) -- Lane A
@@ -194,3 +195,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Implémentation Lane B — 4 **Advancements** (`data/personacraft/advancement/{root,phantom_mask,velvet_drop,skill_card}.json`), suivi NBT `unlockedPersonas` dans `PlayerPersonaState` + `/persona compendium`, et **Second Awakening** (`PersonaEvolutionRegistry` + `/persona awaken` dès le Lv.10 : `arsene->satanael`, `orpheus->izanagi`, `johanna->alice`, `izanagi->yoshitsune`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Tout est prêt côté Core ; je continue avec **Unit Tests / Gametest** ou **Confidant / Social Link ranks** au prochain cycle.
+- **[2026-12-29 18:35] [Antigravity-PC-Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : `main @ a48e589`
+  - Fait : Implémentation Lane B — **Confidant / Arcana Social Link Ranks** (1 à 10, persistés en NBT `confidantRanks`, montée de rang automatique en battant une Shadow avec toast `CONFIDANT RANK UP!`, **Arcana Burst** XP lors des fusions/éveils, et `/persona confidant`), plus `PersonaActionPayload.Action.AWAKEN` pour déclencher le Second Awakening en C2S.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Lane A peut ajouter un bouton `Awaken` dans `PersonaStatusScreen` (via `PersonaActionPayload.Action.AWAKEN`). Prochain cycle Lane B : **Baton Pass / Crit & Technical Combos** (combo élémentaire `PSYCHIC` sur cible `GLOWING`/`LEVITATION`, `NUCLEAR` sur cible en feu/`FIRE`!).

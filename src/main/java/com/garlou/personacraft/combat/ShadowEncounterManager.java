@@ -196,6 +196,8 @@ public final class ShadowEncounterManager {
 
 			int bonusXp = 60 * tier;
 			int levelsGained = state.addXp(bonusXp);
+			int oldRank = state.getConfidantRank(state.getActivePersona().arcana());
+			int newRank = state.rankUpConfidant(state.getActivePersona().arcana());
 			PersonaManager.markDirty(player);
 			PersonaManager.syncToClient(player);
 			PersonaManager.sendToast(
@@ -204,6 +206,14 @@ public final class ShadowEncounterManager {
 				"+" + bonusXp + " XP & Velvet Loot",
 				0xFFFACC15
 			);
+			if (newRank > oldRank) {
+				PersonaManager.sendToast(
+					player,
+					"CONFIDANT RANK UP!",
+					state.getActivePersona().arcana() + " Rank " + newRank,
+					0xFF38BDF8
+				);
+			}
 			if (levelsGained > 0) {
 				PersonaManager.sendToast(
 					player,

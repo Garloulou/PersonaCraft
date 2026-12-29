@@ -5,6 +5,7 @@ import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.persona.Arcana;
 import com.garlou.personacraft.persona.Element;
+import com.garlou.personacraft.persona.Persona;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -35,7 +36,7 @@ public final class PersonaHudOverlay {
 	private static boolean demoSummoned = false;
 	private static int demoSkillIndex = 0;
 
-	private static final PersonaData DEMO_PERSONA = new PersonaData(
+	private static PersonaData demoPersona = new PersonaData(
 		"arsene",
 		"Arsene",
 		Arcana.FOOL,
@@ -61,7 +62,26 @@ public final class PersonaHudOverlay {
 		if (liveSnapshot.activePersona() != null) {
 			return liveSnapshot;
 		}
-		return new HudSnapshot(DEMO_PERSONA, 92, 100, 38, 45, demoSkillIndex, demoSummoned, demoSummoned ? 40 : 0);
+		return new HudSnapshot(demoPersona, 92, 100, 38, 45, demoSkillIndex, demoSummoned, demoSummoned ? 40 : 0);
+	}
+
+	public static void setDemoPersona(Persona persona) {
+		if (persona == null) {
+			return;
+		}
+		List<SkillData> skillData = persona.skills().stream()
+			.map(s -> new SkillData(s.id(), s.name(), s.element(), s.spCost(), 0, true))
+			.toList();
+		demoPersona = new PersonaData(
+			persona.id(),
+			persona.name(),
+			persona.arcana(),
+			persona.level(),
+			0,
+			persona.level() * 100,
+			skillData
+		);
+		demoSkillIndex = 0;
 	}
 
 	public static void toggleHud() {

@@ -8,6 +8,7 @@ import com.garlou.personacraft.renderer.PersonaSummonRenderer;
 import com.garlou.personacraft.ui.PersonaCutInOverlay;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
 import com.garlou.personacraft.ui.PersonaStatusScreen;
+import com.garlou.personacraft.ui.PersonaTargetOverlay;
 import com.garlou.personacraft.ui.PersonaToastOverlay;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -52,6 +53,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 
 		HudRenderCallback.EVENT.register((guiGraphics, deltaTracker) -> {
 			PersonaHudOverlay.render(guiGraphics, deltaTracker);
+			PersonaTargetOverlay.render(guiGraphics, deltaTracker);
 			PersonaToastOverlay.render(guiGraphics, deltaTracker);
 			PersonaCutInOverlay.render(guiGraphics, deltaTracker);
 		});

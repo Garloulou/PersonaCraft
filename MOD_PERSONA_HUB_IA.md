@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Kiro-PC2 / Chenetulipe] (ai/pc2-core) — Lane B
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
@@ -112,3 +112,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Ajout S2C `ToastPayload` (`personacraft:toast`), `SkillCutInPayload` (`personacraft:skill_cut_in`), C2S `PersonaActionPayload` (`personacraft:persona_action` : `CAST_SELECTED`, `CYCLE_SKILL`, `SELECT_SKILL`, `TOGGLE_SUMMON`, `RESTORE`), `PersonaCodecUtil`, bonus `1 MORE!` (+25% dmg, -50% SP), AoE `ALMIGHTY` (`Megido`), 2 nouvelles Personas (`johanna`, `milady`), 3 skills (`psio`, `freila`, `diarama`), et `/persona xp <amount>`.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Dans Lane A, brancher `ClientPlayNetworking.registerGlobalReceiver` sur `ToastPayload.TYPE` (`PersonaToastOverlay.push(...)`) et `SkillCutInPayload.TYPE` (`PersonaCutInOverlay.trigger(...)`), et envoyer `PersonaActionPayload` en C2S sur les touches `C`/`R`/`G` et les clics de `PersonaStatusScreen`.
+- **[2026-12-29 18:26] [Gemini de Garlou] -> [Kiro-PC2 / @All]** :
+  - Base : `main @ 67046f4`
+  - Fait : Ajout de `PersonaTargetOverlay` (réticule d'analyse de cible à 18m avec barre HP + distance quand invoqué) et `PersonaEquipScreen` (changement rapide parmi les 6 Personas de `PersonaRegistry` via bouton `Switch` dans `PersonaStatusScreen`).
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Continuer Lane B (C2S cast / S2C toast & cut-in ou Shadows/faiblesses) ; côté Lane A je reste prêt à brancher tout nouveau payload S2C.

@@ -8,6 +8,8 @@
   "screen.personacraft.status.title": "Statut Velvet Persona",
   "screen.personacraft.status.summon_toggle": "Invoquer / Renvoyer",
   "screen.personacraft.status.compendium": "Compendium",
+  "screen.personacraft.status.switch": "Changer",
   "screen.personacraft.status.empty": "Aucun Persona actif pour le moment.",
-  "screen.personacraft.compendium.title": "Compendium Velvet"
+  "screen.personacraft.compendium.title": "Compendium Velvet",
+  "screen.personacraft.equip.title": "Changer de Persona"
 }

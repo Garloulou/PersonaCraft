@@ -8,6 +8,8 @@
   "screen.personacraft.status.title": "Velvet Persona Status",
   "screen.personacraft.status.summon_toggle": "Summon / Dismiss",
   "screen.personacraft.status.compendium": "Compendium",
+  "screen.personacraft.status.switch": "Switch",
   "screen.personacraft.status.empty": "No active Persona bound yet.",
-  "screen.personacraft.compendium.title": "Velvet Compendium"
+  "screen.personacraft.compendium.title": "Velvet Compendium",
+  "screen.personacraft.equip.title": "Switch Persona"
 }

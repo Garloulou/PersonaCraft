@@ -11,6 +11,7 @@ Usage :
     # racine par defaut = src/client/resources/assets
     # ecrit  <racine>/personacraft/textures/item/<id>.png
     #        <racine>/personacraft/models/item/<id>.json
+    #        <racine>/personacraft/icon.png            (icone du mod, 128x128)
     # apercu <racine>/personacraft/textures/_preview_items.png
 
 Dependance : Pillow  (pip install pillow)
@@ -144,6 +145,37 @@ ITEMS = {
 }
 
 
+def mod_icon():
+    """Icone du mod (128x128) : masque Fantome centre sur fond velours, cadre dore."""
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    gold = [H("8a5300"), H("cc951f"), H("ffd964")]
+    for y in range(16):
+        for x in range(16):
+            if 1 <= x <= 14 and 1 <= y <= 14:
+                put(im, x, y, H("171334") if (x + y) % 2 else H("1e1947"))
+    for x in range(16):
+        put(im, x, 0, gold[1] if x % 2 else gold[0])
+        put(im, x, 15, gold[0] if x % 2 else gold[1])
+    for y in range(16):
+        put(im, 0, y, gold[1] if y % 2 else gold[0])
+        put(im, 15, y, gold[0] if y % 2 else gold[1])
+    M = from_rows([
+        "..########..",
+        ".##########.",
+        "############",
+        "############",
+        "############",
+        ".##########.",
+        "..########..",
+    ], ox=2, oy=5)
+    shade(im, M, [H("2c2c36"), H("9aa0ad"), H("eef1f6"), H("ffffff")])
+    for (x, y) in ((5, 8), (6, 8), (9, 8), (10, 8)):
+        put(im, x, y, H("130a18"))          # trous des yeux
+    for (x, y) in ((7, 6), (8, 6)):
+        put(im, x, y, H("d21f2b"))          # Crete rouge
+    return im.resize((128, 128), Image.NEAREST)
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join("src", "client", "resources", "assets")
     item_tex = os.path.join(root, "personacraft", "textures", "item")
@@ -170,8 +202,13 @@ def main():
         sheet.alpha_composite(big, (pad + i * (16 * scale + pad), pad))
     sheet.convert("RGB").save(os.path.join(root, "personacraft", "textures", "_preview_items.png"))
 
+    # icone du mod (fabric.mod.json : "icon": "assets/personacraft/icon.png")
+    icon_path = os.path.join(root, "personacraft", "icon.png")
+    mod_icon().save(icon_path)
+
     print("OK - %d textures -> %s" % (len(ITEMS), item_tex))
     print("OK - %d modeles  -> %s" % (len(ITEMS), item_mdl))
+    print("OK - icone mod -> %s  (ajouter \"icon\": \"assets/personacraft/icon.png\" dans fabric.mod.json)" % icon_path)
 
 
 if __name__ == "__main__":

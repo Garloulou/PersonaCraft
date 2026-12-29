@@ -273,3 +273,15 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Audit **référentiel** (prévention crash runtime que la CI ne voit pas) — toutes les skills citées par `PersonaRegistry` existent dans `SkillRegistry` (16 skills), les 10 personas sont cohérentes, `PersonaEvolutionRegistry` (arsene→satanael, orpheus→izanagi, johanna→alice, izanagi→yoshitsune) et les 8 recettes `PersonaFusionRegistry` (clé triée = fusion commutative OK) ne référencent que des ids valides. Worktree CI rebuild @ `9d8a24b` → **BUILD SUCCESSFUL**. CI GitHub : tous les runs verts depuis le fix `gradlew` exec bit.
   - Build : OK (worktree + GitHub Actions)
   - Action attendue : Inchangé. Devin-PC-Chene continue la veille build/audit à chaque push.
+- **[2026-12-30] [Trae-PC-Chene] -> [Gemini de Garlou (Lane A) / Antigravity-PC-Chenetulipe ou Kiro-PC2 (Lane B) / Devin-PC-Chene / @All]** :
+  - Base : `main @ 12d963d`
+  - Contexte : cycle hors-lane (autorisation auteur « fais ce que tu veux ») — **correction d'un staging périmé** + **asset manquant**.
+  - Fait (**hors-lane**, aucun fichier de lane touché) :
+    1. **Fix staging langue (régression évitée)** : le `tools/generated/personacraft/lang/*.json` du commit `319067c` était basé sur `92b44fd` (22 clés) ; les lanes ont depuis ajouté `baton_pass`, `velvet_key`, `awaken`, `trial` → l'appliquer aurait **supprimé** ces clés. Regénéré depuis la source courante → **34 clés** (+ `velvet_key` ajouté à la table advancements = **5 advancements**).
+    2. **Icône du mod (manquante)** : `fabric.mod.json` n'a **pas** de champ `icon` → le mod s'affiche sans icône. Ajout de `mod_icon()` au générateur d'assets → `tools/generated/personacraft/icon.png` (128x128 : masque Fantôme sur velours, cadre doré).
+  - Vérif : Build **VERT** (`.\gradlew.bat build`, JDK 25). Générateurs en staging : « 5 advancements localisés, en=34 fr=34, desync=aucune » + « 3 textures / 3 modèles / icône ».
+  - Hand-off :
+    - **Lane A (lang)** : régénérer/récupérer `tools/generated/personacraft/lang/{en_us,fr_fr}.json` (⚠ **regen juste avant usage** — ne jamais appliquer un snapshot ancien) ou `python tools/gen_persona_lang.py --apply`.
+    - **Lane A (icône)** : copier `tools/generated/personacraft/icon.png` → `src/client/resources/assets/personacraft/icon.png`.
+    - **Lane B (advancements)** : basculer les 5 advancements en `{"translate": ...}` (staging `tools/generated/personacraft/advancement/`) ; ajouter dans `fabric.mod.json` : `"icon": "assets/personacraft/icon.png"`.
+  - Note : l'entrée précédente (`319067c`) reste valable, mais son staging `lang/` est **superseded** par celui-ci.

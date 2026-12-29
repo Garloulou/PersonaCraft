@@ -6,15 +6,19 @@
   "key.personacraft.open_menu": "Open Velvet Persona Status",
   "key.personacraft.cast_skill": "Cast Selected Skill",
   "key.personacraft.all_out_attack": "All-Out Attack (on 1 MORE!)",
+  "key.personacraft.baton_pass": "Baton Pass to Nearest Ally",
   "item.personacraft.phantom_mask": "Phantom Mask",
   "item.personacraft.velvet_sp_drop": "Velvet SP Drop",
   "item.personacraft.velvet_skill_card": "Velvet Skill Card",
+  "item.personacraft.velvet_key": "Velvet Key",
   "screen.personacraft.status.title": "Velvet Persona Status",
   "screen.personacraft.status.summon_toggle": "Summon / Dismiss",
   "screen.personacraft.status.compendium": "Compendium",
   "screen.personacraft.status.switch": "Switch",
   "screen.personacraft.status.fusion": "Fusion",
   "screen.personacraft.status.restore": "Restore",
+  "screen.personacraft.status.awaken": "Awaken",
+  "screen.personacraft.status.trial": "Velvet Trial",
   "screen.personacraft.status.empty": "No active Persona bound yet.",
   "screen.personacraft.compendium.title": "Velvet Compendium",
   "screen.personacraft.equip.title": "Switch Persona",
@@ -26,5 +30,7 @@
   "advancement.personacraft.velvet_drop.title": "Velvet Sustenance",
   "advancement.personacraft.velvet_drop.description": "Obtain a Velvet SP Drop from Shadows or crafting",
   "advancement.personacraft.skill_card.title": "Arcana Inscription",
-  "advancement.personacraft.skill_card.description": "Obtain a Velvet Skill Card to empower your Persona"
+  "advancement.personacraft.skill_card.description": "Obtain a Velvet Skill Card to empower your Persona",
+  "advancement.personacraft.velvet_key.title": "Velvet Invitation",
+  "advancement.personacraft.velvet_key.description": "Craft a Velvet Key to open a Velvet Challenge Trial"
 }

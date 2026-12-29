@@ -1,0 +1,29 @@
+{
+  "parent": "personacraft:root",
+  "display": {
+    "icon": {
+      "id": "personacraft:velvet_key"
+    },
+    "title": {
+      "translate": "advancement.personacraft.velvet_key.title"
+    },
+    "description": {
+      "translate": "advancement.personacraft.velvet_key.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "personacraft:velvet_key"
+          }
+        ]
+      }
+    }
+  }
+}

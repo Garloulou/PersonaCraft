@@ -49,6 +49,12 @@ ADVANCEMENTS = {
         "Obtain a Velvet Skill Card to empower your Persona",
         "Obtiens une Carte Skill Velvet pour renforcer ton Persona",
     ),
+    "velvet_key": (
+        "Velvet Invitation",
+        "Invitation de Velours",
+        "Craft a Velvet Key to open a Velvet Challenge Trial",
+        "Fabrique une Clé Velvet pour ouvrir une Épreuve du Velvet",
+    ),
 }
 
 

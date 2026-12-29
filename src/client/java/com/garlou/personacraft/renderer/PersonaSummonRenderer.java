@@ -88,6 +88,17 @@ public final class PersonaSummonRenderer {
 				0.25,
 				(Math.random() - 0.5) * 0.4
 			);
+			if (snapshot.oneMoreTicks() > 0) {
+				client.level.addParticle(
+					ParticleTypes.ELECTRIC_SPARK,
+					player.getX() + (Math.random() - 0.5) * 0.9,
+					player.getY() + 0.3 + Math.random() * 1.4,
+					player.getZ() + (Math.random() - 0.5) * 0.9,
+					0.0,
+					0.15,
+					0.0
+				);
+			}
 		}
 	}
 

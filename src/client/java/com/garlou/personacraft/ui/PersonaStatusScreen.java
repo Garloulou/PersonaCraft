@@ -152,7 +152,8 @@ public class PersonaStatusScreen extends Screen {
 		// XP Bar
 		int xpBarW = 118;
 		float xpRatio = persona.nextLevelXp() > 0 ? Math.clamp((float) persona.currentXp() / persona.nextLevelXp(), 0.0f, 1.0f) : 0.0f;
-		guiGraphics.drawString(this.font, "EXP " + persona.currentXp() + "/" + persona.nextLevelXp(), leftX, colY + 42, COLOR_MUTED, false);
+		int xpPct = Math.round(xpRatio * 100.0f);
+		guiGraphics.drawString(this.font, "EXP " + persona.currentXp() + "/" + persona.nextLevelXp() + " (" + xpPct + "%)", leftX, colY + 42, COLOR_MUTED, false);
 		guiGraphics.fill(leftX, colY + 53, leftX + xpBarW, colY + 58, 0xFF1E293B);
 		guiGraphics.fill(leftX, colY + 53, leftX + Math.round(xpBarW * xpRatio), colY + 58, COLOR_GOLD);
 

@@ -1,9 +1,12 @@
 package com.garlou.personacraft.combat;
 
+import com.garlou.personacraft.contract.PersonaData;
+import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.persona.PersonaManager;
 import com.garlou.personacraft.persona.PlayerPersonaState;
 import com.garlou.personacraft.persona.Skill;
+import com.garlou.personacraft.persona.SkillRegistry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -26,6 +29,7 @@ import java.util.List;
  */
 public final class CombatEngine {
 	private static final double SKILL_RANGE = 12.0;
+	private static final double AOE_RADIUS = 4.5;
 	private static final int DEFAULT_COOLDOWN_TICKS = 30;
 	private static final int ONE_MORE_DURATION_TICKS = 80;
 
@@ -48,9 +52,11 @@ public final class CombatEngine {
 			return false;
 		}
 
-		if (!state.spendSp(skill.spCost())) {
+		boolean batonOneMore = state.getOneMoreTicks() > 0;
+		int effectiveSpCost = batonOneMore ? Math.max(1, skill.spCost() / 2) : skill.spCost();
+		if (!state.spendSp(effectiveSpCost)) {
 			player.sendSystemMessage(Component.literal(
-				String.format("§c[PersonaCraft] SP insuffisants (%d/%d requis).", state.getSp(), skill.spCost())
+				String.format("§c[PersonaCraft] SP insuffisants (%d/%d requis).", state.getSp(), effectiveSpCost)
 			));
 			return false;
 		}
@@ -60,6 +66,10 @@ public final class CombatEngine {
 		}
 
 		state.setCooldown(skill.id(), DEFAULT_COOLDOWN_TICKS);
+
+		PersonaData personaData = state.toPersonaData();
+		SkillData skillData = SkillRegistry.toData(skill, DEFAULT_COOLDOWN_TICKS, true);
+		PersonaManager.sendCutIn(player, personaData, skillData);
 
 		ServerLevel level = player.serverLevel();
 		if (skill.element() == Element.SUPPORT) {
@@ -75,10 +85,9 @@ public final class CombatEngine {
 			return true;
 		}
 
-		LivingEntity target = findTargetInFront(player);
-		if (target == null) {
-			// Refund half SP if whiffed so testing/combat feels fair
-			state.heal(0, skill.spCost() / 2);
+		LivingEntity primaryTarget = findTargetInFront(player);
+		if (primaryTarget == null) {
+			state.heal(0, effectiveSpCost / 2);
 			spawnElementParticles(level, skill.element(), player.getEyePosition().add(player.getLookAngle().scale(2.5)));
 			level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 1.1f);
 			player.sendSystemMessage(Component.literal(
@@ -88,33 +97,73 @@ public final class CombatEngine {
 			return true;
 		}
 
-		boolean weaknessHit = isWeakness(target, skill.element());
-		float baseDamage = skill.basePower() * 0.25f + state.getLevel() * 0.45f;
-		float finalDamage = weaknessHit ? baseDamage * 1.5f : baseDamage;
+		List<LivingEntity> targets = skill.element() == Element.ALMIGHTY
+			? findAoeTargets(player, primaryTarget)
+			: List.of(primaryTarget);
 
-		if (skill.element() == Element.PHYSICAL) {
-			target.hurt(player.damageSources().playerAttack(player), finalDamage);
-		} else {
-			target.hurt(player.damageSources().magic(), finalDamage);
+		boolean anyWeakness = false;
+		boolean anyKill = false;
+		float totalDamage = 0f;
+
+		for (LivingEntity target : targets) {
+			boolean weaknessHit = isWeakness(target, skill.element());
+			float baseDamage = skill.basePower() * 0.25f + state.getLevel() * 0.45f;
+			if (batonOneMore) {
+				baseDamage *= 1.25f;
+			}
+			float finalDamage = weaknessHit ? baseDamage * 1.5f : baseDamage;
+			totalDamage += finalDamage;
+
+			if (skill.element() == Element.PHYSICAL) {
+				target.hurt(player.damageSources().playerAttack(player), finalDamage);
+			} else {
+				target.hurt(player.damageSources().magic(), finalDamage);
+			}
+
+			applyElementEffect(target, player, skill.element());
+			spawnElementParticles(level, skill.element(), target.position().add(0, target.getBbHeight() * 0.6, 0));
+
+			if (weaknessHit) {
+				anyWeakness = true;
+			}
+			if (!target.isAlive()) {
+				anyKill = true;
+			}
 		}
 
-		applyElementEffect(target, player, skill.element());
-		spawnElementParticles(level, skill.element(), target.position().add(0, target.getBbHeight() * 0.6, 0));
-		level.playSound(null, target.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, weaknessHit ? 1.45f : 1.0f);
+		level.playSound(null, primaryTarget.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, anyWeakness ? 1.45f : 1.0f);
 
-		boolean killed = !target.isAlive();
-		int xpGain = killed ? 75 : 25;
+		int xpGain = (anyKill ? 75 : 25) * targets.size();
 		int levelsGained = state.addXp(xpGain);
 
-		if (weaknessHit || killed) {
+		if (anyWeakness || anyKill) {
 			state.triggerOneMore(ONE_MORE_DURATION_TICKS);
 		}
 
+		if (levelsGained > 0) {
+			PersonaManager.sendToast(
+				player,
+				"LEVEL UP!",
+				state.getActivePersona().name() + " Lv." + state.getLevel(),
+				0xFFA855F7
+			);
+		} else if (anyWeakness) {
+			PersonaManager.sendToast(
+				player,
+				"WEAK! 1 MORE!",
+				skill.name() + " -> " + primaryTarget.getName().getString(),
+				0xFFFACC15
+			);
+		}
+
 		StringBuilder msg = new StringBuilder();
-		msg.append(String.format("§b[PersonaCraft] %s §f-> §e%s §f(%.1f dmg)", skill.name(), target.getName().getString(), finalDamage));
-		if (weaknessHit) {
+		msg.append(String.format("§b[PersonaCraft] %s §f-> §e%s §f(%.1f dmg)",
+			skill.name(),
+			targets.size() > 1 ? primaryTarget.getName().getString() + " (+" + (targets.size() - 1) + ")" : primaryTarget.getName().getString(),
+			totalDamage));
+		if (anyWeakness) {
 			msg.append(" §6[WEAK! 1 MORE!]");
-		} else if (killed) {
+		} else if (anyKill) {
 			msg.append(" §6[1 MORE!]");
 		}
 		if (levelsGained > 0) {
@@ -145,6 +194,16 @@ public final class CombatEngine {
 			.orElse(null);
 	}
 
+	private static List<LivingEntity> findAoeTargets(ServerPlayer player, LivingEntity center) {
+		AABB box = center.getBoundingBox().inflate(AOE_RADIUS);
+		List<LivingEntity> list = player.serverLevel().getEntitiesOfClass(
+			LivingEntity.class,
+			box,
+			entity -> entity != player && entity.isAlive()
+		);
+		return list.isEmpty() ? List.of(center) : list;
+	}
+
 	private static boolean isWeakness(LivingEntity target, Element element) {
 		if (target.getType().is(EntityTypeTags.UNDEAD)) {
 			return element == Element.BLESS || element == Element.FIRE;
@@ -160,6 +219,8 @@ public final class CombatEngine {
 			case FIRE -> target.igniteForSeconds(3);
 			case ICE -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
 			case ELECTRIC -> target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
+			case PSYCHIC -> target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 25, 0));
+			case NUCLEAR -> target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
 			case WIND -> {
 				Vec3 push = target.position().subtract(caster.position()).normalize().scale(0.8);
 				target.push(push.x, 0.3, push.z);
@@ -175,6 +236,8 @@ public final class CombatEngine {
 			case ICE -> ParticleTypes.SNOWFLAKE;
 			case ELECTRIC -> ParticleTypes.ELECTRIC_SPARK;
 			case WIND -> ParticleTypes.CLOUD;
+			case PSYCHIC -> ParticleTypes.PORTAL;
+			case NUCLEAR -> ParticleTypes.LAVA;
 			case CURSE -> ParticleTypes.WITCH;
 			case BLESS -> ParticleTypes.END_ROD;
 			case ALMIGHTY -> ParticleTypes.EXPLOSION;

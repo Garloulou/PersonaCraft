@@ -19,6 +19,8 @@ public final class PersonaRegistry {
 		register("jack_frost", "Jack Frost", Arcana.MAGICIAN, 4, 110, 80, List.of("bufu", "cleave", "dia"));
 		register("orpheus", "Orpheus", Arcana.FOOL, 3, 115, 70, List.of("agi", "dia", "garu"));
 		register("izanagi", "Izanagi", Arcana.FOOL, 5, 135, 70, List.of("zio", "cleave", "kouha"));
+		register("johanna", "Johanna", Arcana.PRIESTESS, 12, 165, 110, List.of("freila", "diarama", "cleave"));
+		register("milady", "Milady", Arcana.EMPRESS, 14, 155, 125, List.of("psio", "agi", "eiha"));
 		register("satanael", "Satanael", Arcana.FOOL, 50, 320, 220, List.of("eiha", "megido", "agilao", "kouha"));
 	}
 

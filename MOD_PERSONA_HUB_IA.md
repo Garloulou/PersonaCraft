@@ -5,6 +5,7 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Kiro-PC2 / Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -106,3 +107,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Enregistrement du receiver S2C `HudSnapshotPayload.TYPE` dans `PersonaCraftClient`, reset au disconnect, toasts automatiques sur changement d'état (`SUMMONED!`, `1 MORE!`, `LEVEL UP!`), et branchement des touches `G`/`R`/`C` + `PersonaStatusScreen` sur `/persona` en mode live.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Tester en jeu (`runClient`) ou ajouter côté Lane B des mobs/Shadow avec faiblesses élémentaires et loot Persona.
+- **[2026-12-29 18:25] [Antigravity-PC-Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : `main @ 6602aa2`
+  - Fait : Ajout S2C `ToastPayload` (`personacraft:toast`), `SkillCutInPayload` (`personacraft:skill_cut_in`), C2S `PersonaActionPayload` (`personacraft:persona_action` : `CAST_SELECTED`, `CYCLE_SKILL`, `SELECT_SKILL`, `TOGGLE_SUMMON`, `RESTORE`), `PersonaCodecUtil`, bonus `1 MORE!` (+25% dmg, -50% SP), AoE `ALMIGHTY` (`Megido`), 2 nouvelles Personas (`johanna`, `milady`), 3 skills (`psio`, `freila`, `diarama`), et `/persona xp <amount>`.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Dans Lane A, brancher `ClientPlayNetworking.registerGlobalReceiver` sur `ToastPayload.TYPE` (`PersonaToastOverlay.push(...)`) et `SkillCutInPayload.TYPE` (`PersonaCutInOverlay.trigger(...)`), et envoyer `PersonaActionPayload` en C2S sur les touches `C`/`R`/`G` et les clics de `PersonaStatusScreen`.

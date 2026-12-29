@@ -3,14 +3,10 @@ package com.garlou.personacraft.persona;
 import com.garlou.personacraft.PersonaCraft;
 import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
-import com.garlou.personacraft.contract.SkillData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * S2C network payload carrying a {@link HudSnapshot} from Lane B (server) to Lane A (client).
@@ -30,21 +26,7 @@ public record HudSnapshotPayload(HudSnapshot snapshot) implements CustomPacketPa
 		PersonaData p = s.activePersona();
 		buf.writeBoolean(p != null);
 		if (p != null) {
-			buf.writeUtf(p.id());
-			buf.writeUtf(p.displayName());
-			buf.writeEnum(p.arcana());
-			buf.writeVarInt(p.level());
-			buf.writeVarInt(p.currentXp());
-			buf.writeVarInt(p.nextLevelXp());
-			buf.writeVarInt(p.skills().size());
-			for (SkillData skill : p.skills()) {
-				buf.writeUtf(skill.id());
-				buf.writeUtf(skill.displayName());
-				buf.writeEnum(skill.element());
-				buf.writeVarInt(skill.spCost());
-				buf.writeVarInt(skill.cooldownTicks());
-				buf.writeBoolean(skill.unlocked());
-			}
+			PersonaCodecUtil.writePersonaData(buf, p);
 		}
 		buf.writeVarInt(s.hp());
 		buf.writeVarInt(s.maxHp());
@@ -56,28 +38,7 @@ public record HudSnapshotPayload(HudSnapshot snapshot) implements CustomPacketPa
 	}
 
 	private static HudSnapshotPayload read(RegistryFriendlyByteBuf buf) {
-		PersonaData persona = null;
-		if (buf.readBoolean()) {
-			String id = buf.readUtf();
-			String displayName = buf.readUtf();
-			Arcana arcana = buf.readEnum(Arcana.class);
-			int level = buf.readVarInt();
-			int currentXp = buf.readVarInt();
-			int nextLevelXp = buf.readVarInt();
-			int skillCount = buf.readVarInt();
-			List<SkillData> skills = new ArrayList<>(skillCount);
-			for (int i = 0; i < skillCount; i++) {
-				skills.add(new SkillData(
-					buf.readUtf(),
-					buf.readUtf(),
-					buf.readEnum(Element.class),
-					buf.readVarInt(),
-					buf.readVarInt(),
-					buf.readBoolean()
-				));
-			}
-			persona = new PersonaData(id, displayName, arcana, level, currentXp, nextLevelXp, skills);
-		}
+		PersonaData persona = buf.readBoolean() ? PersonaCodecUtil.readPersonaData(buf) : null;
 		HudSnapshot snapshot = new HudSnapshot(
 			persona,
 			buf.readVarInt(),

@@ -46,6 +46,9 @@ public final class PersonaCommand {
 				.executes(ctx -> toggleSummon(ctx.getSource())))
 			.then(Commands.literal("restore")
 				.executes(ctx -> restore(ctx.getSource())))
+			.then(Commands.literal("xp")
+				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 10000))
+					.executes(ctx -> addXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
 			.then(Commands.literal("equip")
 				.then(Commands.argument("id", StringArgumentType.word())
 					.suggests(PERSONA_SUGGESTIONS)
@@ -110,6 +113,12 @@ public final class PersonaCommand {
 		PlayerPersonaState state = PersonaManager.getOrCreate(player);
 		state.equip(persona);
 		PersonaManager.syncToClient(player);
+		PersonaManager.sendToast(
+			player,
+			"PERSONA EQUIPPED",
+			persona.name() + " (" + persona.arcana() + " Lv." + persona.level() + ")",
+			0xFFE63946
+		);
 		source.sendSuccess(() -> Component.literal(
 			String.format("§a[PersonaCraft] Persona équipée : §e%s §7(%s, Lv.%d)", persona.name(), persona.arcana(), persona.level())
 		), false);
@@ -125,6 +134,14 @@ public final class PersonaCommand {
 		PlayerPersonaState state = PersonaManager.getOrCreate(player);
 		state.setSummoned(!state.isSummoned());
 		PersonaManager.syncToClient(player);
+		if (state.isSummoned()) {
+			PersonaManager.sendToast(
+				player,
+				"SUMMONED!",
+				state.getActivePersona().name() + " (" + state.getActivePersona().arcana() + ")",
+				0xFF38BDF8
+			);
+		}
 		source.sendSuccess(() -> Component.literal(
 			state.isSummoned()
 				? String.format("§b[PersonaCraft] %s invoquée !", state.getActivePersona().name())
@@ -169,7 +186,32 @@ public final class PersonaCommand {
 		PlayerPersonaState state = PersonaManager.getOrCreate(player);
 		state.restoreAll();
 		PersonaManager.syncToClient(player);
+		PersonaManager.sendToast(player, "RESTORED!", "HP & SP au maximum", 0xFF4ADE80);
 		source.sendSuccess(() -> Component.literal("§a[PersonaCraft] HP, SP et cooldowns restaurés !"), false);
+		return 1;
+	}
+
+	private static int addXp(CommandSourceStack source, int amount) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		int levelsGained = state.addXp(amount);
+		PersonaManager.syncToClient(player);
+		if (levelsGained > 0) {
+			PersonaManager.sendToast(
+				player,
+				"LEVEL UP!",
+				state.getActivePersona().name() + " Lv." + state.getLevel(),
+				0xFFA855F7
+			);
+		}
+		source.sendSuccess(() -> Component.literal(
+			String.format("§d[PersonaCraft] +%d XP (%s Lv.%d | %d/%d)",
+				amount, state.getActivePersona().name(), state.getLevel(), state.getCurrentXp(), state.getNextLevelXp())
+		), false);
 		return 1;
 	}
 }

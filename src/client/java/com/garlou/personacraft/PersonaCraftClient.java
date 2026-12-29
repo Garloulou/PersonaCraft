@@ -157,10 +157,12 @@ public class PersonaCraftClient implements ClientModInitializer {
 		}
 
 		if (prev.oneMoreTicks() <= 0 && next.oneMoreTicks() > 0) {
+			PersonaSummonRenderer.triggerOneMoreBurst(client);
 			playUiSound(client, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f);
 		}
 
 		if (prev.activePersona() != null && nextPersona.level() > prev.activePersona().level()) {
+			PersonaSummonRenderer.triggerLevelUpBurst(client);
 			playUiSound(client, SoundEvents.PLAYER_LEVELUP, 1.1f);
 		}
 	}

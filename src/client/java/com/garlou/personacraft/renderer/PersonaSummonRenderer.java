@@ -258,6 +258,39 @@ public final class PersonaSummonRenderer {
 		}
 	}
 
+	public static void triggerLevelUpBurst(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null) {
+			return;
+		}
+		for (int i = 0; i < 20; i++) {
+			double angle = (Math.PI * 2.0 * i) / 20.0;
+			double vx = Math.cos(angle) * 0.22;
+			double vz = Math.sin(angle) * 0.22;
+			client.level.addParticle(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.2, player.getZ(), vx, 0.22, vz);
+			client.level.addParticle(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), vx * 0.8, 0.18, vz * 0.8);
+		}
+	}
+
+	public static void triggerOneMoreBurst(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null) {
+			return;
+		}
+		for (int i = 0; i < 14; i++) {
+			double angle = (Math.PI * 2.0 * i) / 14.0;
+			client.level.addParticle(
+				ParticleTypes.ELECTRIC_SPARK,
+				player.getX() + Math.cos(angle) * 0.8,
+				player.getY() + 1.1,
+				player.getZ() + Math.sin(angle) * 0.8,
+				0.0,
+				0.12,
+				0.0
+			);
+		}
+	}
+
 	private static void tickShadowAuras(Minecraft client, LocalPlayer player) {
 		AABB area = player.getBoundingBox().inflate(18.0);
 		for (LivingEntity entity : client.level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && (e instanceof ShadowEntity || e.hasCustomName()))) {

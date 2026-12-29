@@ -131,11 +131,15 @@ public class PersonaCompendiumScreen extends Screen {
 		int y = cardTop + 32;
 		guiGraphics.drawString(this.font, "SECOND AWAKENING (LV." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + "+)", cardLeft + 14, y, 0xFFFACC15, false);
 		y += 13;
+		String activeId = PersonaHudOverlay.getSnapshot().activePersona() != null
+			? PersonaHudOverlay.getSnapshot().activePersona().id()
+			: "";
 		String[] paths = {"arsene", "orpheus", "johanna", "izanagi"};
 		for (String baseId : paths) {
 			String baseName = PersonaRegistry.get(baseId).map(p -> p.name()).orElse(baseId);
 			String evoName = PersonaEvolutionRegistry.getAwakenedForm(baseId).map(p -> p.name()).orElse("?");
-			guiGraphics.drawString(this.font, baseName + "  ->  " + evoName.toUpperCase(), cardLeft + 20, y, 0xFFE2E8F0, false);
+			boolean isCurrent = baseId.equals(activeId);
+			guiGraphics.drawString(this.font, baseName + "  ->  " + evoName.toUpperCase(), cardLeft + 20, y, isCurrent ? 0xFFFACC15 : 0xFFE2E8F0, isCurrent);
 			y += 12;
 		}
 		y += 6;

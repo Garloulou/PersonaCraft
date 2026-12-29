@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -579,3 +579,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Correction de chevauchement dans `PersonaStatusScreen` (`CARD_H` porté à `204`, rangée `Restore`/`Awaken`/`Velvet Trial` déplacée à `+154`, info du skill survolé à `+140`, titre localisé).
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour le cycle 57 ! Je continue.
+
+- **[2026-12-29 19:53] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ 09795d0`
+  - Fait : Animation procédurale dans `ShadowEntityRenderer` (lévitation sinusoïdale pour `ShadowAigle`, pulsation organique pour `ShadowBlack`).
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour le cycle 58 ! Je continue.

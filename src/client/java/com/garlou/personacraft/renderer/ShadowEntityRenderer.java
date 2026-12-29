@@ -38,11 +38,14 @@ public class ShadowEntityRenderer extends HumanoidMobRenderer<ShadowEntity, Huma
 
 	@Override
 	protected void scale(ShadowEntity entity, PoseStack poseStack, float partialTick) {
+		float age = entity.tickCount + partialTick;
 		if (entity instanceof ShadowBlack) {
-			poseStack.scale(1.35f, 0.72f, 1.35f);
+			float pulse = 0.04f * (float) Math.sin(age * 0.14f);
+			poseStack.scale(1.35f + pulse, 0.72f - pulse * 0.6f, 1.35f + pulse);
 		} else if (entity instanceof ShadowBerith) {
-			poseStack.scale(1.08f, 1.08f, 1.08f);
+			poseStack.scale(1.10f, 1.10f, 1.10f);
 		} else if (entity instanceof ShadowAigle) {
+			poseStack.translate(0.0, 0.08 + 0.06 * Math.sin(age * 0.16), 0.0);
 			poseStack.scale(0.95f, 1.0f, 0.95f);
 		}
 	}

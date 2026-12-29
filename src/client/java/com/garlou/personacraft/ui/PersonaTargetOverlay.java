@@ -75,7 +75,14 @@ public final class PersonaTargetOverlay {
 				: ((target instanceof ShadowEntity shadow)
 					? shadow.getAffinity(selected.element())
 					: ElementalAffinity.evaluate(target, selected.element()));
-			if (aff == Affinity.WEAK) {
+			boolean isTech = ElementalAffinity.isTechnical(target, selected.element());
+			if (aff == Affinity.WEAK && isTech) {
+				selectedAffTag = "TECH+WK!";
+				selectedAffColor = 0xFF22D3EE;
+			} else if (isTech && aff != Affinity.NULL && aff != Affinity.REPEL && aff != Affinity.ABSORB) {
+				selectedAffTag = "TECH!";
+				selectedAffColor = 0xFF22D3EE;
+			} else if (aff == Affinity.WEAK) {
 				selectedAffTag = "WEAK!";
 				selectedAffColor = 0xFFFACC15;
 			} else if (aff == Affinity.RESIST) {

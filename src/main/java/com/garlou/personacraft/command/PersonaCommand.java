@@ -3,11 +3,15 @@ package com.garlou.personacraft.command;
 import com.garlou.personacraft.combat.CombatEngine;
 import com.garlou.personacraft.combat.ShadowEncounterManager;
 import com.garlou.personacraft.persona.Persona;
+import com.garlou.personacraft.persona.PersonaEvolutionRegistry;
 import com.garlou.personacraft.persona.PersonaFusionRegistry;
 import com.garlou.personacraft.persona.PersonaManager;
 import com.garlou.personacraft.persona.PersonaRegistry;
 import com.garlou.personacraft.persona.PlayerPersonaState;
 import com.garlou.personacraft.persona.Skill;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -56,6 +60,10 @@ public final class PersonaCommand {
 					.executes(ctx -> spawnShadow(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tier")))))
 			.then(Commands.literal("reaper")
 				.executes(ctx -> spawnReaper(ctx.getSource())))
+			.then(Commands.literal("compendium")
+				.executes(ctx -> showCompendium(ctx.getSource())))
+			.then(Commands.literal("awaken")
+				.executes(ctx -> awakenPersona(ctx.getSource())))
 			.then(Commands.literal("xp")
 				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 10000))
 					.executes(ctx -> addXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
@@ -239,6 +247,64 @@ public final class PersonaCommand {
 			return 0;
 		}
 		ShadowEncounterManager.spawnReaper(player);
+		return 1;
+	}
+
+	private static int showCompendium(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		var unlocked = state.getUnlockedPersonas();
+		source.sendSuccess(() -> Component.literal(
+			String.format("§9[Velvet Compendium] %d / %d Personas débloquées :", unlocked.size(), PersonaRegistry.all().size())
+		), false);
+		for (Persona p : PersonaRegistry.all()) {
+			boolean has = unlocked.contains(p.id());
+			source.sendSuccess(() -> Component.literal(
+				String.format("%s %s §7(%s, Lv.%d)", has ? "§a[✓]" : "§8[ ]", p.name(), p.arcana(), p.level())
+			), false);
+		}
+		return 1;
+	}
+
+	private static int awakenPersona(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		Persona current = state.getActivePersona();
+		Persona evolved = PersonaEvolutionRegistry.getAwakenedForm(current.id()).orElse(null);
+		if (evolved == null) {
+			source.sendFailure(Component.literal("§c[PersonaCraft] " + current.name() + " n'a pas d'évolution d'éveil."));
+			return 0;
+		}
+		if (state.getLevel() < PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL) {
+			source.sendFailure(Component.literal(
+				String.format("§e[PersonaCraft] Niveau %d requis pour éveiller %s (actuel: Lv.%d).",
+					PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL, current.name(), state.getLevel())
+			));
+			return 0;
+		}
+		state.equip(evolved);
+		state.setSummoned(true);
+		PersonaManager.markDirty(player);
+		PersonaManager.syncToClient(player);
+		player.serverLevel().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.7, 0.9, 0.7, 0.12);
+		player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.9f, 1.1f);
+		PersonaManager.sendToast(
+			player,
+			"SECOND AWAKENING!",
+			current.name() + " -> " + evolved.name() + " !",
+			0xFFFACC15
+		);
+		source.sendSuccess(() -> Component.literal(
+			String.format("§6[PersonaCraft] ÉVEIL ULTIME ! §e%s §fdevient §b%s §7(%s) !", current.name(), evolved.name(), evolved.arcana())
+		), false);
 		return 1;
 	}
 

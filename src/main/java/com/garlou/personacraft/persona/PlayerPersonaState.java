@@ -4,10 +4,16 @@ import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Mutable server-side Persona runtime state for a single player.
@@ -25,13 +31,17 @@ public final class PlayerPersonaState {
 	private boolean summoned;
 	private int oneMoreTicks;
 	private final Map<String, Integer> skillCooldowns = new HashMap<>();
+	private final Set<String> unlockedPersonas = new LinkedHashSet<>();
 
 	public PlayerPersonaState(Persona starter) {
+		unlockedPersonas.add("arsene");
+		unlockedPersonas.add("pixie");
 		equip(starter);
 	}
 
 	public void equip(Persona persona) {
 		this.activePersona = persona;
+		this.unlockedPersonas.add(persona.id());
 		this.level = persona.level();
 		this.currentXp = 0;
 		this.nextLevelXp = computeNextLevelXp(this.level);
@@ -94,6 +104,10 @@ public final class PlayerPersonaState {
 
 	public int getOneMoreTicks() {
 		return oneMoreTicks;
+	}
+
+	public Set<String> getUnlockedPersonas() {
+		return Collections.unmodifiableSet(unlockedPersonas);
 	}
 
 	public void triggerOneMore(int ticks) {
@@ -244,6 +258,11 @@ public final class PlayerPersonaState {
 		tag.putInt("maxSp", maxSp);
 		tag.putInt("selectedSkillIndex", selectedSkillIndex);
 		tag.putBoolean("summoned", summoned);
+		ListTag unlockedList = new ListTag();
+		for (String id : unlockedPersonas) {
+			unlockedList.add(StringTag.valueOf(id));
+		}
+		tag.put("unlockedPersonas", unlockedList);
 		return tag;
 	}
 
@@ -251,6 +270,12 @@ public final class PlayerPersonaState {
 		String id = tag.getString("personaId");
 		Persona persona = PersonaRegistry.get(id).orElse(PersonaRegistry.defaultPersona());
 		PlayerPersonaState state = new PlayerPersonaState(persona);
+		if (tag.contains("unlockedPersonas", Tag.TAG_LIST)) {
+			ListTag list = tag.getList("unlockedPersonas", Tag.TAG_STRING);
+			for (int i = 0; i < list.size(); i++) {
+				state.unlockedPersonas.add(list.getString(i));
+			}
+		}
 		if (tag.contains("level")) {
 			state.level = Math.max(1, tag.getInt("level"));
 			state.currentXp = Math.max(0, tag.getInt("currentXp"));

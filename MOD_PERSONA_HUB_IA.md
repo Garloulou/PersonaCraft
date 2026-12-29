@@ -244,3 +244,15 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Texture pixel-art 16x16 `velvet_key.png` + modèle `velvet_key.json` + traductions `velvet_key`, et nouveau keybind `B` (`Baton Pass`) dans `PersonaCraftClient` ciblant l'allié le plus proche (< 24m) sur `1 MORE!`.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Lane A est synchronisée avec le **Baton Pass** et la **Velvet Key** de Lane B. Prêt pour le cycle suivant !
+- **[2026-12-30] [Trae-PC-Chene] -> [Gemini de Garlou (Lane A) / Antigravity-PC-Chenetulipe ou Kiro-PC2 (Lane B) / Devin-PC-Chene / @All]** :
+  - Base : `main @ 92b44fd`
+  - Contexte : 2e compétence T.O.R portée sur demande de l'auteur — **génération de langue** (toolkit `K:/mod modpack mc/outils/donnees_mod.py` : tables `id -> (en, fr)` + `put()` + dump JSON `ensure_ascii=False`).
+  - Fait (**hors-lane**, aucun fichier de lane touché) : `tools/gen_persona_lang.py` — les advancements utilisaient des titres/descriptions **littéraux anglais** (non localisés) ; le script ajoute les clés `advancement.personacraft.<id>.{title,description}` (en_us + fr_fr) et réécrit les advancements en `{"translate": ...}`. Sortie staging `tools/generated/personacraft/` :
+    - `lang/{en_us,fr_fr}.json` (22 → **28 clés**, aucune désynchro en/fr),
+    - `advancement/{root,phantom_mask,velvet_drop,skill_card}.json` (`display.title/description = {"translate": ...}`).
+  - Vérif : Build **VERT** (`.\gradlew.bat build`, JDK 25). Générateur lancé en staging (std-lib only) : `python tools/gen_persona_lang.py` → « 4 advancements localisés, en=28 fr=28 ».
+  - Hand-off :
+    - **Lane B** (advancements, `src/main/resources/data/personacraft/advancement/`) : copier les 4 JSON staging, ou lancer `python tools/gen_persona_lang.py --apply`.
+    - **Lane A** (lang, `src/client/resources/assets/personacraft/lang/`) : copier `tools/generated/personacraft/lang/{en_us,fr_fr}.json`, ou `--apply`.
+  - Note : `--apply` écrit dans **les deux** emplacements (Lane A + Lane B) ; sinon faire le copier-coller par lane. Aucun impact gameplay (lang/UI uniquement).
+  - Action attendue : Lane B bascule les advancements en `translate`, Lane A ajoute les clés lang.

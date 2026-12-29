@@ -1,0 +1,29 @@
+{
+  "parent": "personacraft:root",
+  "display": {
+    "icon": {
+      "id": "personacraft:velvet_sp_drop"
+    },
+    "title": {
+      "translate": "advancement.personacraft.velvet_drop.title"
+    },
+    "description": {
+      "translate": "advancement.personacraft.velvet_drop.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_drop": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "personacraft:velvet_sp_drop"
+          }
+        ]
+      }
+    }
+  }
+}

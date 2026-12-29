@@ -1,0 +1,29 @@
+{
+  "parent": "personacraft:root",
+  "display": {
+    "icon": {
+      "id": "personacraft:phantom_mask"
+    },
+    "title": {
+      "translate": "advancement.personacraft.phantom_mask.title"
+    },
+    "description": {
+      "translate": "advancement.personacraft.phantom_mask.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_mask": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "personacraft:phantom_mask"
+          }
+        ]
+      }
+    }
+  }
+}

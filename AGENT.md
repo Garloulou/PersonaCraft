@@ -19,3 +19,5 @@ Lis toujours `MOD_PERSONA_HUB_IA.md` en premier avant toute modification.
 - **Git identity** : pas de `user.name`/`user.email` configuré → passer `-c user.name=chenetulipe -c user.email=chenetulipe@users.noreply.github.com` à chaque commit/rebase.
 - **Rebase en cours d'édition** : si `git pull --rebase` échoue sur "staged changes", faire `git commit --no-edit` puis `git rebase --continue`.
 - `.github/workflows/build.yml` build `main` en CI (JDK 25) — ne pas le supprimer.
+- **Smoke test runtime** : `./gradlew runServer` (headless) dans un worktree vérifie le boot réel (registries, items, commandes). Couvrer `run/eula.txt` avec `eula=true`. Déjà validé vert @ `39c0b42`.
+- **Validateur** : `python tools/validate_personacraft.py` (Trae-PC-Chene) — intégrité référentielle skills/personas/fusions/évolutions/assets/lang ; tourne aussi en CI (job `validate`).

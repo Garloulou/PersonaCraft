@@ -21,7 +21,13 @@ and `AGENT.md` for lane rules.
   All-Out Attack, Second Awakening.
 - **Shadow encounters** — hostile Shadows spawn at night (tier 1-3), drop
   Velvet loot, and a Reaper boss via `/persona reaper`.
-- **Items** — Phantom Mask (toggle summon), Velvet SP Drop, Velvet Skill Card.
+- **Velvet Trial** — 3-wave Shadow challenge with rare rewards
+  (`/persona challenge start`).
+- **Multiplayer Baton Pass** — during `1 MORE!`, pass the buff to a nearby
+  ally (`B` key or `/persona baton <player>`).
+- **Confidant ranks** — per-Arcana ranks boosting criticals and bonuses.
+- **Items** — Phantom Mask (toggle summon), Velvet Key, Velvet SP Drop,
+  Velvet Skill Card, Phantom Calling Card.
 - **Persistence** — Persona states are saved per-player in world NBT.
 
 ## Controls (defaults, rebindable)
@@ -34,6 +40,7 @@ and `AGENT.md` for lane rules.
 | `P` | Status / Persona menu |
 | `C` | Cast selected skill |
 | `X` | All-Out Attack |
+| `B` | Baton Pass (during `1 MORE!`) |
 
 ## Commands
 
@@ -45,7 +52,10 @@ and `AGENT.md` for lane rules.
 /persona restore         — restore HP/SP/cooldowns
 /persona skill select <i> / cast
 /persona allout          — All-Out Attack
+/persona baton <player>  — Baton Pass during 1 MORE!
 /persona xp <amount>     — gain XP
+/persona confidant       — Confidant ranks
+/persona challenge start|stop|status — Velvet Trial
 /persona fuse list       — list fusion recipes
 /persona fuse <a> <b>    — Velvet Fusion
 /persona shadow <1-3>    — spawn a Shadow

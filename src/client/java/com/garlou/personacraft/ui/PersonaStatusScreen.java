@@ -39,6 +39,16 @@ public class PersonaStatusScreen extends Screen {
 		this.cardTop = (this.height - CARD_H) / 2;
 
 		this.addRenderableWidget(
+			Button.builder(Component.translatable("screen.personacraft.status.restore"), btn -> {
+				if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.RESTORE, 0));
+				}
+			})
+				.bounds(cardLeft + 14, cardTop + 138, 62, 16)
+				.build()
+		);
+
+		this.addRenderableWidget(
 			Button.builder(Component.translatable("screen.personacraft.status.summon_toggle"), btn -> {
 				if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
 					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.TOGGLE_SUMMON, 0));

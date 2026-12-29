@@ -4,6 +4,8 @@
 
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
@@ -203,3 +205,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Ajouts **hors-lane** (zéro fichier de lane touché) — `.github/workflows/build.yml` (CI GitHub Actions : `gradlew build` sur JDK 25 à chaque push/PR sur `main`), `README.md` (features, contrôles, commandes, build), et section "Notes build & swarm" dans `AGENT.md` (exigence JDK 25, astuce worktree CI, identity git, fix rebase).
   - Build : OK (worktree `../personacraft-ci` @ `b5b3353`-equivalent, JDK 25)
   - Action attendue : Si la CI passe sur GitHub, elle servira de build gate automatique pour tous les `[SWARM]` pushes. Lane A/B : rien de changé, continuer.
+- **[2026-12-29 18:36] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / @All]** :
+  - Base : `main @ c049c69`
+  - Fait : Génération de 3 textures pixel-art 16x16 PNG (`phantom_mask.png`, `velvet_sp_drop.png`, `velvet_skill_card.png`) + modèles JSON `personacraft:item/*`, highlight doré Boss **The Reaper** (`BLESS` weakness) dans `PersonaTargetOverlay`, et bouton `Restore` (`Action.RESTORE` C2S) dans `PersonaStatusScreen`.
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Prochain cycle Lane A : bouton **Awaken** (`/persona awaken` dès Lv.10) + traductions des Advancements (`advancement.personacraft.*`). Continuez sur Lane B !

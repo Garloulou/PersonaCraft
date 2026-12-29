@@ -185,7 +185,8 @@ public final class PersonaSummonRenderer {
 			poseStack.pushPose();
 			poseStack.translate(target.getX() - cam.x, target.getY() + 0.05 - cam.y, target.getZ() - cam.z);
 			Matrix4f tMat = poseStack.last().pose();
-			float tRadius = Math.max(0.65f, target.getBbWidth() * 0.85f);
+			boolean isPriorityTarget = (tRgb == 0xFFFACC15 || tRgb == 0xFF22D3EE);
+			float tRadius = Math.max(0.65f, target.getBbWidth() * 0.85f) + (isPriorityTarget ? 0.07f * (float) Math.sin(time * 6.0) : 0.0f);
 			BufferBuilder tBuf = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 			for (int i = 0; i <= segments; i++) {
 				double a = (Math.PI * 2.0 * i / segments) + time * 2.2;
@@ -246,7 +247,7 @@ public final class PersonaSummonRenderer {
 
 		// Counter-rotating Ground Velvet Star Seal beneath player's feet
 		float groundY = (float) (player.getY() + 0.04 - cam.y - py);
-		float sealRadius = 1.15f;
+		float sealRadius = snapshot.oneMoreTicks() > 0 ? 1.35f : 1.15f;
 		BufferBuilder sealRing = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 		for (int i = 0; i <= segments; i++) {
 			double a = (Math.PI * 2.0 * i / segments) - time * 0.9;
@@ -258,7 +259,7 @@ public final class PersonaSummonRenderer {
 		BufferBuilder star = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 		for (int i = 0; i <= 5; i++) {
 			int vertexIndex = (i * 2) % 5;
-			double a = (Math.PI * 2.0 * vertexIndex / 5.0) - time * 0.9;
+			double a = (Math.PI * 2.0 * vertexIndex / 5.0) - time * (snapshot.oneMoreTicks() > 0 ? 2.2 : 0.9);
 			star.addVertex(matrix, (float) Math.cos(a) * sealRadius, groundY + 0.01f, (float) Math.sin(a) * sealRadius)
 				.setColor(r, g, b, 180);
 		}

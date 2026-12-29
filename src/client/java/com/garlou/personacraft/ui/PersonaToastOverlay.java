@@ -43,12 +43,18 @@ public final class PersonaToastOverlay {
 		Font font = mc.font;
 		int centerX = guiGraphics.guiWidth() / 2;
 		int x = centerX - (BOX_WIDTH / 2);
-		int slideOffset = elapsed < 140L ? (int) ((140L - elapsed) / 10L) : 0;
+		int slideOffset = 0;
+		if (elapsed < 140L) {
+			slideOffset = (int) ((140L - elapsed) / 8L);
+		} else if (elapsed > DURATION_MS - 180L) {
+			slideOffset = (int) ((elapsed - (DURATION_MS - 180L)) / 6L);
+		}
 		int y = 14 - slideOffset;
 
 		guiGraphics.fill(x - 2, y - 2, x + BOX_WIDTH + 2, y + BOX_HEIGHT + 2, 0xCC181B28);
 		guiGraphics.fill(x, y, x + BOX_WIDTH, y + BOX_HEIGHT, 0xEE0B0D14);
 		guiGraphics.fill(x, y, x + 4, y + BOX_HEIGHT, activeAccent);
+		guiGraphics.fill(x + BOX_WIDTH - 2, y, x + BOX_WIDTH, y + BOX_HEIGHT, activeAccent);
 
 		guiGraphics.drawString(font, activeTitle, x + 10, y + 5, 0xFFFACC15, true);
 		if (!activeSubtitle.isEmpty()) {

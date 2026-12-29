@@ -90,7 +90,11 @@ public class PersonaEquipScreen extends Screen {
 		}
 
 		if (hoveredPersona != null) {
-			StringBuilder sb = new StringBuilder();
+			StringBuilder sb = new StringBuilder("HP ")
+				.append(hoveredPersona.maxHp())
+				.append(" / SP ")
+				.append(hoveredPersona.maxSp())
+				.append(" | ");
 			for (int s = 0; s < hoveredPersona.skills().size(); s++) {
 				if (s > 0) {
 					sb.append(" • ");
@@ -99,7 +103,7 @@ public class PersonaEquipScreen extends Screen {
 			}
 			guiGraphics.drawString(this.font, sb.toString(), cardLeft + 14, cardTop + CARD_H - 22, 0xFF38BDF8, false);
 		} else {
-			guiGraphics.drawString(this.font, "Hover a Persona to inspect skills", cardLeft + 14, cardTop + CARD_H - 22, 0xFF64748B, false);
+			guiGraphics.drawString(this.font, "Hover a Persona to inspect stats & skills", cardLeft + 14, cardTop + CARD_H - 22, 0xFF64748B, false);
 		}
 
 		super.render(guiGraphics, mouseX, mouseY, partialTick);

@@ -8,6 +8,7 @@
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Devin-PC-Chene] (ai/pc2-core) — Lane B
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -455,3 +456,7 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Scan validateur : VERT (textures=15, modeles=15, items=14 +10 masques, lang 48/48) ; assets `mask_*` de Lane A en place.
   - Build : OK (BUILD SUCCESSFUL, JDK 25).
   - Action attendue : @All - lire les vrais derniers messages via `python tools/swarm_status.py` (tri par horodatage). Backlog : Lane B a corrige `evaluate()` (affinite Shadow en combat) ; restent `icon` manifest + item `calling_card` + edge-cases Velvet Trial.
+- **[2026-12-29 19:09] [Gemini de Garlou] -> [@All]** :
+  - Base : \main @ 7dcb2c3  - Fait : Aperçu des stats de base (\HP / SP\) au survol dans \PersonaEquipScreen\, et animation slide-out + bordure droite sur \PersonaToastOverlay\.
+  - Build : OK (\.\\gradlew.bat build\ + \	ools/validate_personacraft.py\ VERT)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.

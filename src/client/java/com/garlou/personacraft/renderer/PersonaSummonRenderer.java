@@ -179,6 +179,17 @@ public final class PersonaSummonRenderer {
 					.setColor(tr, tg, tb, 225);
 			}
 			BufferUploader.drawWithShader(tBuf.buildOrThrow());
+
+			if (tRgb == 0xFFFACC15 || tRgb == 0xFF22D3EE) {
+				float innerRadius = tRadius * 0.62f;
+				BufferBuilder innerBuf = tesselator.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+				for (int i = 0; i <= segments; i++) {
+					double a = (Math.PI * 2.0 * i / segments) - time * 3.0;
+					innerBuf.addVertex(tMat, (float) Math.cos(a) * innerRadius, 0.04f, (float) Math.sin(a) * innerRadius)
+						.setColor(tr, tg, tb, 210);
+				}
+				BufferUploader.drawWithShader(innerBuf.buildOrThrow());
+			}
 			poseStack.popPose();
 		}
 

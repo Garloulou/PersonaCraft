@@ -209,25 +209,30 @@ public final class PersonaHudOverlay {
 		// 1 MORE! Banner
 		if (snapshot.oneMoreTicks() > 0) {
 			int bannerY = y + panelHeight + 4;
+			int bannerX = hudLeft ? x : (x + PANEL_WIDTH - 62);
 			boolean pulse = ((System.currentTimeMillis() / 220L) % 2L) == 0L;
 			int bannerBg = pulse ? COLOR_ACCENT_CRIMSON : 0xFFB91C1C;
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY, x + PANEL_WIDTH, bannerY + 13, bannerBg);
-			guiGraphics.drawString(font, "1 MORE!", x + PANEL_WIDTH - 54, bannerY + 3, COLOR_GOLD, true);
+			guiGraphics.fill(bannerX, bannerY, bannerX + 62, bannerY + 13, bannerBg);
+			guiGraphics.drawString(font, "1 MORE!", bannerX + 8, bannerY + 3, COLOR_GOLD, true);
+
+			int spHalfX = hudLeft ? (bannerX + 66) : x;
+			guiGraphics.drawString(font, "-50% SP", spHalfX, bannerY + 3, COLOR_GOLD, true);
 
 			float oneMoreRatio = Math.clamp(snapshot.oneMoreTicks() / 100.0f, 0.0f, 1.0f);
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 12, x + PANEL_WIDTH, bannerY + 14, 0xFF1E293B);
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 12, x + PANEL_WIDTH - 62 + Math.round(62 * oneMoreRatio), bannerY + 14, COLOR_GOLD);
+			guiGraphics.fill(bannerX, bannerY + 12, bannerX + 62, bannerY + 14, 0xFF1E293B);
+			guiGraphics.fill(bannerX, bannerY + 12, bannerX + Math.round(62 * oneMoreRatio), bannerY + 14, COLOR_GOLD);
 
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 15, x + PANEL_WIDTH, bannerY + 26, 0xDD0D0E14);
-			guiGraphics.drawString(font, "[X] ALL-OUT", x + PANEL_WIDTH - 58, bannerY + 17, COLOR_TEXT_MAIN, false);
+			guiGraphics.fill(bannerX, bannerY + 15, bannerX + 62, bannerY + 26, 0xDD0D0E14);
+			guiGraphics.drawString(font, "[X] ALL-OUT", bannerX + 4, bannerY + 17, COLOR_TEXT_MAIN, false);
 
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 27, x + PANEL_WIDTH, bannerY + 38, 0xDD0D0E14);
-			guiGraphics.drawString(font, "[B] BATON", x + PANEL_WIDTH - 58, bannerY + 29, COLOR_ACCENT_VELVET, false);
+			guiGraphics.fill(bannerX, bannerY + 27, bannerX + 62, bannerY + 38, 0xDD0D0E14);
+			guiGraphics.drawString(font, "[B] BATON", bannerX + 4, bannerY + 29, COLOR_ACCENT_VELVET, false);
 		} else {
 			String hint = snapshot.summoned()
 				? "[C] Cast [R] Skill [P] Menu"
 				: "[G] Summon [P] Menu";
-			guiGraphics.drawString(font, hint, x + PANEL_WIDTH - font.width(hint), y + panelHeight + 4, 0x9994A3B8, false);
+			int hintX = hudLeft ? x : (x + PANEL_WIDTH - font.width(hint));
+			guiGraphics.drawString(font, hint, hintX, y + panelHeight + 4, 0x9994A3B8, false);
 		}
 
 		// Sleek EXP progress bar along bottom edge

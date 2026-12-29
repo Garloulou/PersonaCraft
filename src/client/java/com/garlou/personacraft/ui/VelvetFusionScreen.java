@@ -20,7 +20,7 @@ import net.minecraft.sounds.SoundEvents;
  */
 public class VelvetFusionScreen extends Screen {
 	private static final int CARD_W = 330;
-	private static final int CARD_H = 198;
+	private static final int CARD_H = 216;
 
 	private final Screen parent;
 	private final List<FusionRecipe> recipes;
@@ -56,22 +56,22 @@ public class VelvetFusionScreen extends Screen {
 		guiGraphics.drawString(this.font, "VELVET ROOM — PERSONA FUSION", cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
-		int rowY = cardTop + 32;
-		for (int i = 0; i < Math.min(recipes.size(), 6); i++) {
+		int rowY = cardTop + 30;
+		for (int i = 0; i < Math.min(recipes.size(), 8); i++) {
 			FusionRecipe recipe = recipes.get(i);
-			boolean hovered = mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 2 && mouseY <= rowY + 18;
-			guiGraphics.fill(cardLeft + 12, rowY - 2, cardLeft + CARD_W - 12, rowY + 18, hovered ? 0x443A86FF : 0x44181B28);
+			boolean hovered = mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 1 && mouseY <= rowY + 15;
+			guiGraphics.fill(cardLeft + 12, rowY - 1, cardLeft + CARD_W - 12, rowY + 15, hovered ? 0x443A86FF : 0x44181B28);
 
 			String first = PersonaRegistry.get(recipe.firstId()).map(Persona::name).orElse(recipe.firstId());
 			String second = PersonaRegistry.get(recipe.secondId()).map(Persona::name).orElse(recipe.secondId());
 			Persona result = PersonaRegistry.get(recipe.resultId()).orElse(null);
 			String resultName = result != null ? result.name() : recipe.resultId();
 
-			guiGraphics.drawString(this.font, first + " + " + second, cardLeft + 18, rowY + 4, 0xFFE2E8F0, false);
+			guiGraphics.drawString(this.font, first + " + " + second, cardLeft + 18, rowY + 3, 0xFFE2E8F0, false);
 			String arrowResult = "-> " + resultName.toUpperCase() + (result != null ? " (LV." + result.level() + ")" : "");
-			guiGraphics.drawString(this.font, arrowResult, cardLeft + CARD_W - this.font.width(arrowResult) - 18, rowY + 4, 0xFFFACC15, true);
+			guiGraphics.drawString(this.font, arrowResult, cardLeft + CARD_W - this.font.width(arrowResult) - 18, rowY + 3, 0xFFFACC15, true);
 
-			rowY += 23;
+			rowY += 19;
 		}
 
 		guiGraphics.drawString(this.font, "Click a recipe to execute Velvet Fusion", cardLeft + 14, cardTop + CARD_H - 22, 0xFF94A3B8, false);
@@ -81,9 +81,9 @@ public class VelvetFusionScreen extends Screen {
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (button == 0) {
-			int rowY = cardTop + 32;
-			for (int i = 0; i < Math.min(recipes.size(), 6); i++) {
-				if (mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 2 && mouseY <= rowY + 18) {
+			int rowY = cardTop + 30;
+			for (int i = 0; i < Math.min(recipes.size(), 8); i++) {
+				if (mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 1 && mouseY <= rowY + 15) {
 					FusionRecipe recipe = recipes.get(i);
 					if (ClientPlayNetworking.canSend(PersonaManagePayload.TYPE)) {
 						ClientPlayNetworking.send(new PersonaManagePayload(Mode.FUSE, recipe.firstId(), recipe.secondId()));
@@ -101,7 +101,7 @@ public class VelvetFusionScreen extends Screen {
 					}
 					return true;
 				}
-				rowY += 23;
+				rowY += 19;
 			}
 		}
 		return super.mouseClicked(mouseX, mouseY, button);

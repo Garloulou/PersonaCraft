@@ -118,7 +118,8 @@ public class PersonaStatusScreen extends Screen {
 		guiGraphics.drawString(this.font, "SP: " + snapshot.sp() + " / " + snapshot.maxSp(), leftX, colY + 80, 0xFF38BDF8, false);
 
 		String stateText = snapshot.summoned() ? "STATE: SUMMONED" : "STATE: STANDBY";
-		guiGraphics.drawString(this.font, stateText, leftX, colY + 96, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
+		guiGraphics.drawString(this.font, stateText, leftX, colY + 94, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
+		guiGraphics.drawString(this.font, arcanaTrait(persona.arcana()), leftX, colY + 106, COLOR_GOLD, false);
 
 		// Vertical divider
 		int rightX = cardLeft + 148;
@@ -178,5 +179,18 @@ public class PersonaStatusScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	private static String arcanaTrait(com.garlou.personacraft.persona.Arcana arcana) {
+		return switch (arcana) {
+			case FOOL -> "Trait: +20% XP & 1MORE Spd";
+			case MAGICIAN -> "Trait: SP Regen x2";
+			case LOVERS -> "Trait: HP Regen";
+			case CHARIOT, STRENGTH, TOWER -> "Trait: Strength I";
+			case PRIESTESS -> "Trait: +25% Heal & Absorb";
+			case EMPRESS -> "Trait: +15% Skill Dmg";
+			case DEATH -> "Trait: +15% Dmg & NightVis";
+			default -> "Trait: Velvet Resonance";
+		};
 	}
 }

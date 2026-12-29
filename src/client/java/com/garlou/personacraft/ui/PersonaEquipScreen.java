@@ -18,9 +18,9 @@ import net.minecraft.network.chat.Component;
  */
 public class PersonaEquipScreen extends Screen {
 	private static final int CARD_W = 340;
-	private static final int CARD_H = 198;
+	private static final int CARD_H = 214;
 	private static final int COL_W = 152;
-	private static final int ROW_H = 30;
+	private static final int ROW_H = 26;
 
 	private final Screen parent;
 	private final List<Persona> personas;
@@ -59,12 +59,12 @@ public class PersonaEquipScreen extends Screen {
 			? PersonaHudOverlay.getSnapshot().activePersona().id()
 			: "";
 
-		for (int i = 0; i < Math.min(personas.size(), 8); i++) {
+		for (int i = 0; i < Math.min(personas.size(), 10); i++) {
 			Persona p = personas.get(i);
 			int col = i % 2;
 			int row = i / 2;
 			int cellX = cardLeft + 14 + col * (COL_W + 8);
-			int cellY = cardTop + 32 + row * (ROW_H + 4);
+			int cellY = cardTop + 30 + row * (ROW_H + 3);
 
 			boolean isActive = p.id().equals(activeId);
 			boolean hovered = mouseX >= cellX && mouseX <= cellX + COL_W && mouseY >= cellY && mouseY <= cellY + ROW_H;
@@ -91,11 +91,11 @@ public class PersonaEquipScreen extends Screen {
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (button == 0) {
-			for (int i = 0; i < Math.min(personas.size(), 8); i++) {
+			for (int i = 0; i < Math.min(personas.size(), 10); i++) {
 				int col = i % 2;
 				int row = i / 2;
 				int cellX = cardLeft + 14 + col * (COL_W + 8);
-				int cellY = cardTop + 32 + row * (ROW_H + 4);
+				int cellY = cardTop + 30 + row * (ROW_H + 3);
 				if (mouseX >= cellX && mouseX <= cellX + COL_W && mouseY >= cellY && mouseY <= cellY + ROW_H) {
 					Persona chosen = personas.get(i);
 					if (ClientPlayNetworking.canSend(PersonaManagePayload.TYPE)) {

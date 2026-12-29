@@ -56,9 +56,12 @@ public final class PersonaTargetOverlay {
 		int x = centerX - (BAR_W / 2);
 		int y = (guiGraphics.guiHeight() / 2) + 18;
 
+		boolean isShadow = target.hasCustomName() && target.getCustomName().getString().contains("Shadow");
+		int accent = isShadow ? 0xFFA855F7 : 0xFFE63946;
+
 		guiGraphics.fill(x - 2, y - 2, x + BAR_W + 2, y + barH + 2, 0xCC1B1F30);
 		guiGraphics.fill(x, y, x + BAR_W, y + barH, 0xDD0D0E14);
-		guiGraphics.fill(x, y, x + 3, y + barH, 0xFFE63946);
+		guiGraphics.fill(x, y, x + 3, y + barH, accent);
 
 		String name = target.getName().getString();
 		if (name.length() > 16) {

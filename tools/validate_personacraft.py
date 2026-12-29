@@ -82,6 +82,21 @@ def parse_evolutions(root):
     return list(zip(ids[0::2], ids[1::2]))
 
 
+def iter_item_refs(node):
+    """Genere toutes les references d'items stockees sous les cles 'item'/'items'."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in ("item", "items"):
+                if isinstance(value, str):
+                    yield value
+                elif isinstance(value, list):
+                    yield from (v for v in value if isinstance(v, str))
+            yield from iter_item_refs(value)
+    elif isinstance(node, list):
+        for entry in node:
+            yield from iter_item_refs(entry)
+
+
 # --- Validations ---
 
 class Report:
@@ -106,7 +121,7 @@ def validate(root):
     skills = parse_skills(root)
     personas = parse_personas(root)
     fusions = parse_fusions(root)
-    items = parse_items(root)
+    items_core = parse_items(root)
     evolutions = parse_evolutions(root)
 
     # Garde-fous : un parsing casse ne doit JAMAIS passer pour un "tout vert"
@@ -114,8 +129,15 @@ def validate(root):
     # attendue est vide.
     if not skills:
         rep.err("SkillRegistry : aucun skill detecte (regex a verifier)")
-    if not items:
+    if not items_core:
         rep.err("PersonaItems : aucun item detecte (regex a verifier)")
+
+    # Items masques : enregistres dynamiquement `mask_<persona_id>` dans
+    # PersonaMaskRegistry. Referencables, mais leurs assets (texture/modele) sont
+    # encore attendus cote Lane A -> on ne les exige PAS au sens strict.
+    mask_registry = os.path.join(root, PKG, "item", "PersonaMaskRegistry.java")
+    mask_ids = {"mask_" + pid for pid in personas} if os.path.isfile(mask_registry) else set()
+    items_all = items_core | mask_ids
 
     # Assets presents
     tex = listdir_names(os.path.join(root, ASSETS, "textures", "item"), ".png")
@@ -148,8 +170,8 @@ def validate(root):
             if pid not in personas:
                 rep.err(f"Évolution {src_id}->{dst_id} : Persona inconnue '{pid}'")
 
-    # 3) Items -> texture + modele + texture resolue + langue (en & fr)
-    for iid in sorted(items):
+    # 3) Items coeur -> texture + modele + texture resolue + langue (en & fr)
+    for iid in sorted(items_core):
         if iid not in tex:
             rep.err(f"Item '{iid}' : texture manquante (textures/item/{iid}.png)")
         if iid not in mdl:
@@ -161,6 +183,11 @@ def validate(root):
                 ref_name = ref.split(":", 1)[1].split("/")[-1]
                 if ref_name not in tex:
                     rep.err(f"Item '{iid}' : modele pointe vers texture absente '{ref}'")
+            parent = model.get("parent", "")
+            if parent.startswith(MOD + ":"):
+                parent_name = parent.split(":", 1)[1].split("/")[-1]
+                if parent_name not in mdl:
+                    rep.err(f"Item '{iid}' : modele parent '{parent}' introuvable")
         key = f"item.{MOD}.{iid}"
         for loc in ("en_us", "fr_fr"):
             if key not in lang[loc]:
@@ -173,9 +200,10 @@ def validate(root):
     for k in sorted(keys_fr - keys_en):
         rep.err(f"Langue : cle presente en fr_fr mais absente en en_us : '{k}'")
 
-    # 5) Advancements
+    # 5) Advancements : structure + parent + criteria/trigger + refs d'items
     adv_dir = os.path.join(root, DATA, "advancement")
-    for name in sorted(listdir_names(adv_dir, ".json")):
+    adv_names = listdir_names(adv_dir, ".json")
+    for name in sorted(adv_names):
         adv = load_json(os.path.join(adv_dir, name + ".json"))
         display = adv.get("display", {})
         for field in ("title", "description"):
@@ -187,25 +215,61 @@ def validate(root):
         ref = (display.get("icon") or {}).get("id", "")
         if ref.startswith(MOD + ":"):
             rid = ref.split(":", 1)[1]
-            if rid not in items:
+            if rid not in items_all:
                 rep.err(f"Advancement '{name}' : icone '{ref}' non enregistree dans PersonaItems")
-        if "criteria" not in adv or not adv["criteria"]:
+        parent = adv.get("parent")
+        if parent and parent.startswith(MOD + ":"):
+            if parent.split(":", 1)[1] not in adv_names:
+                rep.err(f"Advancement '{name}' : parent '{parent}' introuvable")
+        criteria = adv.get("criteria") or {}
+        if not criteria:
             rep.err(f"Advancement '{name}' : aucun 'criteria' defini")
+        for cid, spec in criteria.items():
+            trigger = (spec or {}).get("trigger", "")
+            if ":" not in trigger:
+                rep.err(f"Advancement '{name}' : critere '{cid}' sans trigger valide ('{trigger}')")
+            for iref in iter_item_refs(spec):
+                if iref.startswith(MOD + ":") and iref.split(":", 1)[1] not in items_all:
+                    rep.err(f"Advancement '{name}' : critere '{cid}' reference l'item "
+                            f"'{iref}' non enregistre")
 
-    # 6) Recettes -> item resultat enregistre
+    # 6) Recettes : type + format shaped + ingredients/refs + resultat enregistre
     rec_dir = os.path.join(root, DATA, "recipe")
-    for name in sorted(listdir_names(rec_dir, ".json")):
+    rec_names = listdir_names(rec_dir, ".json")
+    for name in sorted(rec_names):
         rec = load_json(os.path.join(rec_dir, name + ".json"))
+        rtype = rec.get("type", "")
+        if ":" not in rtype:
+            rep.err(f"Recette '{name}' : 'type' manquant ou invalide ('{rtype}')")
+        if rtype == "minecraft:crafting_shaped":
+            pattern = rec.get("pattern") or []
+            widths = {len(row) for row in pattern}
+            if len(widths) > 1:
+                rep.err(f"Recette '{name}' : lignes de pattern de largeurs differentes "
+                        f"{sorted(widths)}")
+            used = {ch for row in pattern for ch in row if ch != " "}
+            keys = set((rec.get("key") or {}).keys())
+            for sym in sorted(used - keys):
+                rep.err(f"Recette '{name}' : symbole '{sym}' du pattern absent de 'key'")
+            for sym in sorted(keys - used):
+                rep.warn(f"Recette '{name}' : symbole '{sym}' de 'key' non utilise dans le pattern")
         result = rec.get("result") or {}
         rid = result.get("id") or result.get("item") or ""
         if rid.startswith(MOD + ":"):
             bare = rid.split(":", 1)[1]
-            if bare not in items:
+            if bare not in items_all:
                 rep.err(f"Recette '{name}' : resultat '{rid}' non enregistre dans PersonaItems")
+        for iref in iter_item_refs(rec):
+            if iref.startswith(MOD + ":") and iref.split(":", 1)[1] not in items_all:
+                rep.err(f"Recette '{name}' : ingredient '{iref}' non enregistre dans PersonaItems")
 
     # 7) Assets orphelins (present mais non enregistres) -> info
-    for iid in sorted((tex | mdl) - items):
+    for iid in sorted((tex | mdl) - items_all):
         rep.info(f"Asset orphelin '{iid}' (texture/modele present, item non enregistre)")
+    masks_no_asset = sorted(m for m in mask_ids if m not in tex and m not in mdl)
+    if masks_no_asset:
+        rep.info(f"{len(masks_no_asset)} item(s) masque (mask_*) enregistres sans assets "
+                 f"— en attente textures/modeles Lane A")
 
     # 8) fabric.mod.json : icone
     fmod = os.path.join(root, "src", "main", "resources", "fabric.mod.json")
@@ -231,9 +295,12 @@ def validate(root):
         "personas": len(personas),
         "fusions": len(fusions),
         "evolutions": len(evolutions),
-        "items": len(items),
+        "items": len(items_all),
+        "mask_items": len(mask_ids),
         "textures": len(tex),
         "models": len(mdl),
+        "advancements": len(adv_names),
+        "recipes": len(rec_names),
         "lang_en": len(keys_en),
         "lang_fr": len(keys_fr),
     }
@@ -250,9 +317,10 @@ def main():
     print("== PersonaCraft : validation d'integrite referentielle ==")
     print(f"   skills={stats['skills']} personas={stats['personas']} "
           f"fusions={stats['fusions']} evolutions={stats['evolutions']} "
-          f"items={stats['items']}")
+          f"items={stats['items']} (+{stats['mask_items']} masques)")
     print(f"   textures={stats['textures']} modeles={stats['models']} "
-          f"lang(en={stats['lang_en']}, fr={stats['lang_fr']})")
+          f"advancements={stats['advancements']} recettes={stats['recipes']}")
+    print(f"   lang(en={stats['lang_en']}, fr={stats['lang_fr']})")
     print()
 
     for level, label, entries in (

@@ -7,6 +7,7 @@ import com.garlou.personacraft.entity.ShadowRegistry;
 import com.garlou.personacraft.item.PersonaMaskItem;
 import com.garlou.personacraft.persona.HudSnapshotPayload;
 import com.garlou.personacraft.persona.PersonaActionPayload;
+import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.persona.PersonaItems;
 import com.garlou.personacraft.persona.SkillCutInPayload;
 import com.garlou.personacraft.persona.ToastPayload;
@@ -89,6 +90,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 			context.client().execute(() -> {
 				PersonaCutInOverlay.trigger(payload.persona(), payload.skill());
 				PersonaSummonRenderer.triggerSkillFx(context.client(), payload.skill().element());
+				playElementSound(context.client(), payload.skill().element());
 			})
 		);
 
@@ -288,6 +290,23 @@ public class PersonaCraftClient implements ClientModInitializer {
 		if (client.player != null) {
 			client.player.playSound(sound, 0.55f, pitch);
 		}
+	}
+
+	private static void playElementSound(Minecraft client, Element element) {
+		SoundEvent sound = switch (element) {
+			case FIRE -> SoundEvents.BLAZE_SHOOT;
+			case ICE -> SoundEvents.GLASS_BREAK;
+			case ELECTRIC -> SoundEvents.LIGHTNING_BOLT_IMPACT;
+			case WIND -> SoundEvents.PHANTOM_FLAP;
+			case PSYCHIC -> SoundEvents.ENDERMAN_TELEPORT;
+			case NUCLEAR -> SoundEvents.BEACON_ACTIVATE;
+			case BLESS -> SoundEvents.AMETHYST_BLOCK_CHIME;
+			case CURSE -> SoundEvents.WITHER_SHOOT;
+			case ALMIGHTY -> SoundEvents.GENERIC_EXPLODE.value();
+			case SUPPORT -> SoundEvents.EXPERIENCE_ORB_PICKUP;
+			case PHYSICAL, GUN -> SoundEvents.PLAYER_ATTACK_CRIT;
+		};
+		playUiSound(client, sound, 1.15f);
 	}
 
 	public static boolean isOpenMenuKey(int keyCode, int scanCode) {

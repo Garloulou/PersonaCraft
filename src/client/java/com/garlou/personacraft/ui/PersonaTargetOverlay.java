@@ -95,18 +95,19 @@ public final class PersonaTargetOverlay {
 
 		String maskDrop = "";
 		if (target instanceof ShadowEntity shadow && shadow.getPersonaDropId() != null) {
-			maskDrop = "Drop: " + shadow.getPersonaDropId().toUpperCase() + " Mask";
+			maskDrop = "Drop: " + shadow.getPersonaDropId().replace('_', ' ').toUpperCase() + " Mask";
 		}
 
 		boolean hasAffRow = !weaknesses.isEmpty() || !selectedAffTag.isEmpty();
 		int barH = (hasAffRow ? 33 : 22) + (maskDrop.isEmpty() ? 0 : 11);
 		Font font = mc.font;
+		int barW = maskDrop.isEmpty() ? BAR_W : Math.max(BAR_W, font.width(maskDrop) + 16);
 		int centerX = guiGraphics.guiWidth() / 2;
-		int x = centerX - (BAR_W / 2);
+		int x = centerX - (barW / 2);
 		int y = (guiGraphics.guiHeight() / 2) + 18;
 
-		guiGraphics.fill(x - 2, y - 2, x + BAR_W + 2, y + barH + 2, 0xCC1B1F30);
-		guiGraphics.fill(x, y, x + BAR_W, y + barH, 0xDD0D0E14);
+		guiGraphics.fill(x - 2, y - 2, x + barW + 2, y + barH + 2, 0xCC1B1F30);
+		guiGraphics.fill(x, y, x + barW, y + barH, 0xDD0D0E14);
 		guiGraphics.fill(x, y, x + 3, y + barH, accent);
 
 		String name = target.getName().getString();
@@ -117,7 +118,7 @@ public final class PersonaTargetOverlay {
 		String distText = String.format("%.1fm", dist);
 
 		guiGraphics.drawString(font, name, x + 7, y + 3, 0xFFF8FAFC, true);
-		guiGraphics.drawString(font, distText, x + BAR_W - font.width(distText) - 5, y + 3, 0xFFFACC15, false);
+		guiGraphics.drawString(font, distText, x + barW - font.width(distText) - 5, y + 3, 0xFFFACC15, false);
 
 		float hp = target.getHealth();
 		float maxHp = Math.max(1.0f, target.getMaxHealth());
@@ -125,7 +126,7 @@ public final class PersonaTargetOverlay {
 
 		int trackX = x + 7;
 		int trackY = y + 14;
-		int trackW = BAR_W - 14;
+		int trackW = barW - 14;
 		guiGraphics.fill(trackX, trackY, trackX + trackW, trackY + 4, 0xFF232634);
 		guiGraphics.fill(trackX, trackY, trackX + Math.round(trackW * ratio), trackY + 4, 0xFFE63946);
 
@@ -143,7 +144,7 @@ public final class PersonaTargetOverlay {
 		}
 		if (!selectedAffTag.isEmpty()) {
 			int wy = y + 22;
-			guiGraphics.drawString(font, selectedAffTag, x + BAR_W - font.width(selectedAffTag) - 5, wy, selectedAffColor, true);
+			guiGraphics.drawString(font, selectedAffTag, x + barW - font.width(selectedAffTag) - 5, wy, selectedAffColor, true);
 		}
 		if (!maskDrop.isEmpty()) {
 			int dy = y + (hasAffRow ? 33 : 22);

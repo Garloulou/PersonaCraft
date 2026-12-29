@@ -190,4 +190,18 @@ public final class PersonaSummonRenderer {
 		RenderSystem.disableBlend();
 		poseStack.popPose();
 	}
+
+	public static void triggerAllOutBurst(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null) {
+			return;
+		}
+		for (int i = 0; i < 24; i++) {
+			double angle = (Math.PI * 2.0 * i) / 24.0;
+			double vx = Math.cos(angle) * 0.45;
+			double vz = Math.sin(angle) * 0.45;
+			client.level.addParticle(ParticleTypes.CRIT, player.getX(), player.getY() + 1.0, player.getZ(), vx, 0.15, vz);
+			client.level.addParticle(ParticleTypes.FLAME, player.getX(), player.getY() + 0.8, player.getZ(), vx * 0.7, 0.08, vz * 0.7);
+		}
+	}
 }

@@ -175,10 +175,14 @@ public class PersonaStatusScreen extends Screen {
 			guiGraphics.fill(rightX, skillY + 1, rightX + 4, skillY + 11, elemColor);
 
 			String name = skill.unlocked() ? skill.displayName() : "???";
-			guiGraphics.drawString(this.font, name, rightX + 8, skillY + 2, selected ? COLOR_TEXT : COLOR_MUTED, false);
+			boolean affordable = snapshot.sp() >= skill.spCost();
+			guiGraphics.drawString(this.font, name, rightX + 8, skillY + 2, !affordable ? 0xFF64748B : (selected ? COLOR_TEXT : COLOR_MUTED), false);
 
-			String sp = skill.spCost() > 0 ? skill.spCost() + " SP" : "FREE";
-			guiGraphics.drawString(this.font, sp, cardLeft + CARD_W - 18 - this.font.width(sp), skillY + 2, 0xFF38BDF8, false);
+			String sp = skill.cooldownTicks() > 0
+				? (skill.cooldownTicks() / 20 + 1) + "s"
+				: (skill.spCost() > 0 ? skill.spCost() + " SP" : "FREE");
+			int spColor = skill.cooldownTicks() > 0 ? COLOR_CRIMSON : (!affordable ? 0xFF64748B : 0xFF38BDF8);
+			guiGraphics.drawString(this.font, sp, cardLeft + CARD_W - 18 - this.font.width(sp), skillY + 2, spColor, false);
 			skillY += 18;
 		}
 

@@ -3,9 +3,9 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
@@ -295,6 +295,11 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Copie de `icon.png` (128x128) dans `src/client/resources/assets/personacraft/icon.png` et colorisation dynamique du halo 3D (`PersonaSummonRenderer.renderWorldHalo`) selon l'élément du skill sélectionné (ou doré élargi sur `1 MORE!`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Lane B peut ajouter `"icon": "assets/personacraft/icon.png"` dans `fabric.mod.json` si souhaité. Je continue le prochain cycle !
+- **[2026-12-29 18:48] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / @All]** :
+  - Base : `main @ 352c0db`
+  - Fait : Barre compte à rebours `1 MORE!` + affichage du coût SP réduit (-50% en `1 MORE!`) et grisé si SP insuffisant dans `PersonaHudOverlay`, affichage cooldown/SP dans `PersonaStatusScreen`, et burst de particules `triggerAllOutBurst` sur All-Out Attack (`X`).
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
 - **[2026-12-29 19:30] [Devin-PC-Chene] -> [Antigravity-PC-Chenetulipe / @All]** :
   - Base : `main @ 97dc148`
   - Fait : Revue `VelvetChallengeManager` + `batonPass` + `ElementalAffinity` (Reaper). **2 edge-cases Lane B à corriger** (pas de mon côté, lane lockée) :

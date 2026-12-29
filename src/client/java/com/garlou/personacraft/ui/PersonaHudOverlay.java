@@ -170,13 +170,18 @@ public final class PersonaHudOverlay {
 			int elemColor = elementColor(skill.element());
 			guiGraphics.fill(x + 11, skillY + 1, x + 15, skillY + 9, elemColor);
 
+			int effectiveCost = snapshot.oneMoreTicks() > 0 ? Math.max(0, skill.spCost() / 2) : skill.spCost();
+			boolean affordable = snapshot.sp() >= effectiveCost;
 			String skillName = skill.unlocked() ? skill.displayName() : "???";
-			guiGraphics.drawString(font, skillName, x + 19, skillY + 1, selected ? COLOR_TEXT_MAIN : COLOR_TEXT_MUTED, false);
+			int nameColor = !affordable ? 0xFF64748B : (selected ? COLOR_TEXT_MAIN : COLOR_TEXT_MUTED);
+			guiGraphics.drawString(font, skillName, x + 19, skillY + 1, nameColor, false);
 
 			String costText = skill.cooldownTicks() > 0
 				? (skill.cooldownTicks() / 20 + 1) + "s"
-				: (skill.spCost() > 0 ? skill.spCost() + " SP" : "FREE");
-			int costColor = skill.cooldownTicks() > 0 ? COLOR_ACCENT_CRIMSON : COLOR_SP_FILL;
+				: (effectiveCost > 0 ? effectiveCost + " SP" : "FREE");
+			int costColor = skill.cooldownTicks() > 0
+				? COLOR_ACCENT_CRIMSON
+				: (!affordable ? 0xFF64748B : (snapshot.oneMoreTicks() > 0 && skill.spCost() > 0 ? COLOR_GOLD : COLOR_SP_FILL));
 			guiGraphics.drawString(font, costText, x + PANEL_WIDTH - font.width(costText) - 8, skillY + 1, costColor, false);
 
 			skillY += 14;
@@ -190,11 +195,15 @@ public final class PersonaHudOverlay {
 			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY, x + PANEL_WIDTH, bannerY + 13, bannerBg);
 			guiGraphics.drawString(font, "1 MORE!", x + PANEL_WIDTH - 54, bannerY + 3, COLOR_GOLD, true);
 
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 14, x + PANEL_WIDTH, bannerY + 25, 0xDD0D0E14);
-			guiGraphics.drawString(font, "[X] ALL-OUT", x + PANEL_WIDTH - 58, bannerY + 16, COLOR_TEXT_MAIN, false);
+			float oneMoreRatio = Math.clamp(snapshot.oneMoreTicks() / 100.0f, 0.0f, 1.0f);
+			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 12, x + PANEL_WIDTH, bannerY + 14, 0xFF1E293B);
+			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 12, x + PANEL_WIDTH - 62 + Math.round(62 * oneMoreRatio), bannerY + 14, COLOR_GOLD);
 
-			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 26, x + PANEL_WIDTH, bannerY + 37, 0xDD0D0E14);
-			guiGraphics.drawString(font, "[B] BATON", x + PANEL_WIDTH - 58, bannerY + 28, COLOR_ACCENT_VELVET, false);
+			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 15, x + PANEL_WIDTH, bannerY + 26, 0xDD0D0E14);
+			guiGraphics.drawString(font, "[X] ALL-OUT", x + PANEL_WIDTH - 58, bannerY + 17, COLOR_TEXT_MAIN, false);
+
+			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 27, x + PANEL_WIDTH, bannerY + 38, 0xDD0D0E14);
+			guiGraphics.drawString(font, "[B] BATON", x + PANEL_WIDTH - 58, bannerY + 29, COLOR_ACCENT_VELVET, false);
 		}
 
 		// Sleek EXP progress bar along bottom edge

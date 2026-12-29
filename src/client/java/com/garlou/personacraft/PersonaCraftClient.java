@@ -195,6 +195,7 @@ public class PersonaCraftClient implements ClientModInitializer {
 			return;
 		}
 		PersonaCutInOverlay.triggerAllOutAttack(snapshot.activePersona());
+		PersonaSummonRenderer.triggerAllOutBurst(client);
 		playUiSound(client, SoundEvents.GENERIC_EXPLODE.value(), 1.1f);
 		if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
 			ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.ALL_OUT_ATTACK, 0));

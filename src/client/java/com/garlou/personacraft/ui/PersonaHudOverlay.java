@@ -204,6 +204,11 @@ public final class PersonaHudOverlay {
 
 			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY + 27, x + PANEL_WIDTH, bannerY + 38, 0xDD0D0E14);
 			guiGraphics.drawString(font, "[B] BATON", x + PANEL_WIDTH - 58, bannerY + 29, COLOR_ACCENT_VELVET, false);
+		} else {
+			String hint = snapshot.summoned()
+				? "[C] Cast [R] Skill [P] Menu"
+				: "[G] Summon [P] Menu";
+			guiGraphics.drawString(font, hint, x + PANEL_WIDTH - font.width(hint), y + panelHeight + 4, 0x9994A3B8, false);
 		}
 
 		// Sleek EXP progress bar along bottom edge

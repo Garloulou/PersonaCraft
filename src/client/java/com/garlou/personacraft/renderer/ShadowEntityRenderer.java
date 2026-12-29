@@ -1,7 +1,11 @@
 package com.garlou.personacraft.renderer;
 
 import com.garlou.personacraft.PersonaCraft;
+import com.garlou.personacraft.entity.ShadowAigle;
+import com.garlou.personacraft.entity.ShadowBerith;
+import com.garlou.personacraft.entity.ShadowBlack;
 import com.garlou.personacraft.entity.ShadowEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -9,7 +13,7 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Lane A (PC1 - UI & Client) renderer for custom Shadow entities.
+ * Lane A (PC1 - UI & Client) renderer for custom Shadow entities with subtype proportions.
  */
 public class ShadowEntityRenderer extends HumanoidMobRenderer<ShadowEntity, HumanoidModel<ShadowEntity>> {
 	private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
@@ -19,6 +23,17 @@ public class ShadowEntityRenderer extends HumanoidMobRenderer<ShadowEntity, Huma
 
 	public ShadowEntityRenderer(EntityRendererProvider.Context context) {
 		super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.5f);
+	}
+
+	@Override
+	protected void scale(ShadowEntity entity, PoseStack poseStack, float partialTick) {
+		if (entity instanceof ShadowBlack) {
+			poseStack.scale(1.35f, 0.72f, 1.35f);
+		} else if (entity instanceof ShadowBerith) {
+			poseStack.scale(1.08f, 1.08f, 1.08f);
+		} else if (entity instanceof ShadowAigle) {
+			poseStack.scale(0.95f, 1.0f, 0.95f);
+		}
 	}
 
 	@Override

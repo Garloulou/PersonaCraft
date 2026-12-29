@@ -190,6 +190,13 @@ public final class PersonaHudOverlay {
 			guiGraphics.fill(x + PANEL_WIDTH - 62, bannerY, x + PANEL_WIDTH, bannerY + 13, bannerBg);
 			guiGraphics.drawString(font, "1 MORE!", x + PANEL_WIDTH - 54, bannerY + 3, COLOR_GOLD, true);
 		}
+
+		// Sleek EXP progress bar along bottom edge
+		float xpRatio = persona.nextLevelXp() > 0 ? Math.clamp((float) persona.currentXp() / persona.nextLevelXp(), 0.0f, 1.0f) : 0.0f;
+		guiGraphics.fill(x, y + panelHeight - 2, x + PANEL_WIDTH, y + panelHeight, COLOR_BAR_TRACK);
+		if (xpRatio > 0.0f) {
+			guiGraphics.fill(x, y + panelHeight - 2, x + Math.round(PANEL_WIDTH * xpRatio), y + panelHeight, COLOR_GOLD);
+		}
 	}
 
 	private static void drawStatBar(GuiGraphics guiGraphics, Font font, int x, int y, int width, String label, int value, int max, int fillColor) {

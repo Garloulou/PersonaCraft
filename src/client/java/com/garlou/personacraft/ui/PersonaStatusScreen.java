@@ -46,25 +46,31 @@ public class PersonaStatusScreen extends Screen {
 					PersonaHudOverlay.toggleDemoSummon();
 				}
 			})
-				.bounds(cardLeft + 14, cardTop + CARD_H - 30, 88, 20)
+				.bounds(cardLeft + 12, cardTop + CARD_H - 30, 68, 20)
 				.build()
 		);
 
 		this.addRenderableWidget(
 			Button.builder(Component.translatable("screen.personacraft.status.switch"), btn -> this.minecraft.setScreen(new PersonaEquipScreen(this)))
-				.bounds(cardLeft + 106, cardTop + CARD_H - 30, 56, 20)
+				.bounds(cardLeft + 83, cardTop + CARD_H - 30, 48, 20)
+				.build()
+		);
+
+		this.addRenderableWidget(
+			Button.builder(Component.translatable("screen.personacraft.status.fusion"), btn -> this.minecraft.setScreen(new VelvetFusionScreen(this)))
+				.bounds(cardLeft + 134, cardTop + CARD_H - 30, 48, 20)
 				.build()
 		);
 
 		this.addRenderableWidget(
 			Button.builder(Component.translatable("screen.personacraft.status.compendium"), btn -> this.minecraft.setScreen(new PersonaCompendiumScreen(this)))
-				.bounds(cardLeft + 166, cardTop + CARD_H - 30, 68, 20)
+				.bounds(cardLeft + 185, cardTop + CARD_H - 30, 62, 20)
 				.build()
 		);
 
 		this.addRenderableWidget(
 			Button.builder(Component.translatable("gui.done"), btn -> this.onClose())
-				.bounds(cardLeft + CARD_W - 62, cardTop + CARD_H - 30, 48, 20)
+				.bounds(cardLeft + CARD_W - 49, cardTop + CARD_H - 30, 38, 20)
 				.build()
 		);
 	}

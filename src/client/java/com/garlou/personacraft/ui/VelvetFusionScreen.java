@@ -1,0 +1,109 @@
+package com.garlou.personacraft.ui;
+
+import com.garlou.personacraft.persona.Persona;
+import com.garlou.personacraft.persona.PersonaFusionRegistry;
+import com.garlou.personacraft.persona.PersonaFusionRegistry.FusionRecipe;
+import com.garlou.personacraft.persona.PersonaRegistry;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+
+/**
+ * Lane A (PC1 - UI & Client) Velvet Room Fusion Screen backed by PersonaFusionRegistry.
+ */
+public class VelvetFusionScreen extends Screen {
+	private static final int CARD_W = 330;
+	private static final int CARD_H = 198;
+
+	private final Screen parent;
+	private final List<FusionRecipe> recipes;
+	private int cardLeft;
+	private int cardTop;
+
+	public VelvetFusionScreen(Screen parent) {
+		super(Component.translatable("screen.personacraft.fusion.title"));
+		this.parent = parent;
+		this.recipes = new ArrayList<>();
+		PersonaFusionRegistry.allRecipes().forEach(this.recipes::add);
+	}
+
+	@Override
+	protected void init() {
+		this.cardLeft = (this.width - CARD_W) / 2;
+		this.cardTop = (this.height - CARD_H) / 2;
+
+		this.addRenderableWidget(
+			Button.builder(Component.translatable("gui.back"), btn -> this.minecraft.setScreen(this.parent))
+				.bounds(cardLeft + CARD_W - 84, cardTop + CARD_H - 28, 70, 20)
+				.build()
+		);
+	}
+
+	@Override
+	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+		guiGraphics.fill(0, 0, this.width, this.height, 0xAA07080D);
+		guiGraphics.fill(cardLeft - 2, cardTop - 2, cardLeft + CARD_W + 2, cardTop + CARD_H + 2, 0xFF283048);
+		guiGraphics.fill(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H, 0xEE0D0F18);
+		guiGraphics.fill(cardLeft, cardTop, cardLeft + 4, cardTop + CARD_H, 0xFF3A86FF);
+
+		guiGraphics.drawString(this.font, "VELVET ROOM — PERSONA FUSION", cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
+		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
+
+		int rowY = cardTop + 32;
+		for (int i = 0; i < Math.min(recipes.size(), 6); i++) {
+			FusionRecipe recipe = recipes.get(i);
+			boolean hovered = mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 2 && mouseY <= rowY + 18;
+			guiGraphics.fill(cardLeft + 12, rowY - 2, cardLeft + CARD_W - 12, rowY + 18, hovered ? 0x443A86FF : 0x44181B28);
+
+			String first = PersonaRegistry.get(recipe.firstId()).map(Persona::name).orElse(recipe.firstId());
+			String second = PersonaRegistry.get(recipe.secondId()).map(Persona::name).orElse(recipe.secondId());
+			Persona result = PersonaRegistry.get(recipe.resultId()).orElse(null);
+			String resultName = result != null ? result.name() : recipe.resultId();
+
+			guiGraphics.drawString(this.font, first + " + " + second, cardLeft + 18, rowY + 4, 0xFFE2E8F0, false);
+			String arrowResult = "-> " + resultName.toUpperCase() + (result != null ? " (LV." + result.level() + ")" : "");
+			guiGraphics.drawString(this.font, arrowResult, cardLeft + CARD_W - this.font.width(arrowResult) - 18, rowY + 4, 0xFFFACC15, true);
+
+			rowY += 23;
+		}
+
+		guiGraphics.drawString(this.font, "Click a recipe to execute Velvet Fusion", cardLeft + 14, cardTop + CARD_H - 22, 0xFF94A3B8, false);
+		super.render(guiGraphics, mouseX, mouseY, partialTick);
+	}
+
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (button == 0) {
+			int rowY = cardTop + 32;
+			for (int i = 0; i < Math.min(recipes.size(), 6); i++) {
+				if (mouseX >= cardLeft + 12 && mouseX <= cardLeft + CARD_W - 12 && mouseY >= rowY - 2 && mouseY <= rowY + 18) {
+					FusionRecipe recipe = recipes.get(i);
+					if (PersonaHudOverlay.isLiveData() && this.minecraft != null && this.minecraft.player != null) {
+						this.minecraft.player.connection.sendCommand("persona fuse " + recipe.firstId() + " " + recipe.secondId());
+					} else {
+						PersonaRegistry.get(recipe.resultId()).ifPresent(result -> {
+							PersonaHudOverlay.setDemoPersona(result);
+							PersonaToastOverlay.push("VELVET FUSION!", result.name(), 0xFF3A86FF);
+						});
+					}
+					if (this.minecraft != null && this.minecraft.player != null) {
+						this.minecraft.player.playSound(SoundEvents.ANVIL_USE, 0.5f, 1.3f);
+						this.minecraft.setScreen(this.parent);
+					}
+					return true;
+				}
+				rowY += 23;
+			}
+		}
+		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+}

@@ -1,5 +1,10 @@
 package com.garlou.personacraft.ui;
 
+import com.garlou.personacraft.combat.ElementalAffinity;
+import com.garlou.personacraft.combat.ElementalAffinity.Affinity;
+import com.garlou.personacraft.persona.Element;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -12,12 +17,11 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Lane A (PC1 - UI & Client) Phantom Target Analysis overlay when aiming at a LivingEntity.
+ * Lane A (PC1 - UI & Client) Phantom Target Analysis overlay with ElementalAffinity weakness scanner.
  */
 public final class PersonaTargetOverlay {
 	private static final double SCAN_RANGE = 18.0;
-	private static final int BAR_W = 148;
-	private static final int BAR_H = 22;
+	private static final int BAR_W = 156;
 
 	private PersonaTargetOverlay() {
 	}
@@ -36,14 +40,25 @@ public final class PersonaTargetOverlay {
 			return;
 		}
 
+		List<Element> weaknesses = new ArrayList<>();
+		for (Element element : Element.values()) {
+			if (ElementalAffinity.evaluate(target, element) == Affinity.WEAK) {
+				weaknesses.add(element);
+				if (weaknesses.size() >= 3) {
+					break;
+				}
+			}
+		}
+
+		int barH = weaknesses.isEmpty() ? 22 : 33;
 		Font font = mc.font;
 		int centerX = guiGraphics.guiWidth() / 2;
 		int x = centerX - (BAR_W / 2);
 		int y = (guiGraphics.guiHeight() / 2) + 18;
 
-		guiGraphics.fill(x - 2, y - 2, x + BAR_W + 2, y + BAR_H + 2, 0xCC1B1F30);
-		guiGraphics.fill(x, y, x + BAR_W, y + BAR_H, 0xDD0D0E14);
-		guiGraphics.fill(x, y, x + 3, y + BAR_H, 0xFFE63946);
+		guiGraphics.fill(x - 2, y - 2, x + BAR_W + 2, y + barH + 2, 0xCC1B1F30);
+		guiGraphics.fill(x, y, x + BAR_W, y + barH, 0xDD0D0E14);
+		guiGraphics.fill(x, y, x + 3, y + barH, 0xFFE63946);
 
 		String name = target.getName().getString();
 		if (name.length() > 16) {
@@ -64,6 +79,19 @@ public final class PersonaTargetOverlay {
 		int trackW = BAR_W - 14;
 		guiGraphics.fill(trackX, trackY, trackX + trackW, trackY + 4, 0xFF232634);
 		guiGraphics.fill(trackX, trackY, trackX + Math.round(trackW * ratio), trackY + 4, 0xFFE63946);
+
+		if (!weaknesses.isEmpty()) {
+			int wx = x + 7;
+			int wy = y + 22;
+			guiGraphics.drawString(font, "WEAK:", wx, wy, 0xFFFACC15, false);
+			wx += font.width("WEAK: ") + 2;
+			for (Element weak : weaknesses) {
+				guiGraphics.fill(wx, wy + 1, wx + 4, wy + 7, PersonaHudOverlay.elementColor(weak));
+				String shortName = weak.name().substring(0, Math.min(3, weak.name().length()));
+				guiGraphics.drawString(font, shortName, wx + 6, wy, 0xFFE2E8F0, false);
+				wx += font.width(shortName) + 10;
+			}
+		}
 	}
 
 	private static LivingEntity findTarget(Minecraft mc) {

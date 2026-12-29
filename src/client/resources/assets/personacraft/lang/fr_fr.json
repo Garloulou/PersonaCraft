@@ -9,7 +9,9 @@
   "screen.personacraft.status.summon_toggle": "Invoquer / Renvoyer",
   "screen.personacraft.status.compendium": "Compendium",
   "screen.personacraft.status.switch": "Changer",
+  "screen.personacraft.status.fusion": "Fusion",
   "screen.personacraft.status.empty": "Aucun Persona actif pour le moment.",
   "screen.personacraft.compendium.title": "Compendium Velvet",
-  "screen.personacraft.equip.title": "Changer de Persona"
+  "screen.personacraft.equip.title": "Changer de Persona",
+  "screen.personacraft.fusion.title": "Fusion Velvet"
 }

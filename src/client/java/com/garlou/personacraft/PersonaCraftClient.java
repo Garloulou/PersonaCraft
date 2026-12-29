@@ -89,7 +89,11 @@ public class PersonaCraftClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggleHudKey.consumeClick()) {
-				PersonaHudOverlay.toggleHud();
+				if (client.player != null && client.player.isShiftKeyDown()) {
+					PersonaHudOverlay.toggleHudCorner();
+				} else {
+					PersonaHudOverlay.toggleHud();
+				}
 			}
 			while (cycleSkillKey.consumeClick()) {
 				handleCycleSkill(client);

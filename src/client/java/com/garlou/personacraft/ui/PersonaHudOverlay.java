@@ -33,6 +33,7 @@ public final class PersonaHudOverlay {
 
 	private static HudSnapshot liveSnapshot = HudSnapshot.empty();
 	private static boolean hudVisible = true;
+	private static boolean hudLeft = false;
 	private static boolean demoSummoned = false;
 	private static int demoSkillIndex = 0;
 
@@ -88,6 +89,11 @@ public final class PersonaHudOverlay {
 		hudVisible = !hudVisible;
 	}
 
+	public static void toggleHudCorner() {
+		hudLeft = !hudLeft;
+		hudVisible = true;
+	}
+
 	public static void cycleSkill() {
 		HudSnapshot snapshot = getSnapshot();
 		if (snapshot.activePersona() == null || snapshot.activePersona().skills().isEmpty()) {
@@ -128,7 +134,7 @@ public final class PersonaHudOverlay {
 
 		Font font = mc.font;
 		int screenWidth = guiGraphics.guiWidth();
-		int x = screenWidth - PANEL_WIDTH - MARGIN_X;
+		int x = hudLeft ? MARGIN_X : (screenWidth - PANEL_WIDTH - MARGIN_X);
 		int y = MARGIN_Y;
 
 		List<SkillData> skills = persona.skills();

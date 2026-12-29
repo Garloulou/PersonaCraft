@@ -5,6 +5,7 @@ import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.persona.PersonaActionPayload;
 import com.garlou.personacraft.persona.PersonaEvolutionRegistry;
+import com.garlou.personacraft.persona.SkillRegistry;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
@@ -168,10 +169,14 @@ public class PersonaStatusScreen extends Screen {
 		guiGraphics.drawString(this.font, "SKILL DECK", rightX, colY, COLOR_TEXT, true);
 		List<SkillData> skills = persona.skills();
 		int skillY = colY + 16;
+		SkillData hoveredSkill = null;
 		for (int i = 0; i < Math.min(skills.size(), 6); i++) {
 			SkillData skill = skills.get(i);
 			boolean selected = (i == snapshot.selectedSkillIndex());
 			boolean hovered = mouseX >= rightX && mouseX <= cardLeft + CARD_W - 14 && mouseY >= skillY - 2 && mouseY <= skillY + 14;
+			if (hovered) {
+				hoveredSkill = skill;
+			}
 
 			if (selected || hovered) {
 				guiGraphics.fill(rightX - 2, skillY - 2, cardLeft + CARD_W - 14, skillY + 14, selected ? 0x55E63946 : 0x333A86FF);
@@ -190,6 +195,13 @@ public class PersonaStatusScreen extends Screen {
 			int spColor = skill.cooldownTicks() > 0 ? COLOR_CRIMSON : (!affordable ? 0xFF64748B : 0xFF38BDF8);
 			guiGraphics.drawString(this.font, sp, cardLeft + CARD_W - 18 - this.font.width(sp), skillY + 2, spColor, false);
 			skillY += 18;
+		}
+
+		if (hoveredSkill != null) {
+			final SkillData targetSkill = hoveredSkill;
+			int power = SkillRegistry.get(targetSkill.id()).map(s -> s.basePower()).orElse(0);
+			String info = targetSkill.element().name() + " • PWR " + power + " • " + targetSkill.spCost() + " SP";
+			guiGraphics.drawString(this.font, info, rightX, cardTop + CARD_H - 50, COLOR_GOLD, false);
 		}
 
 		super.render(guiGraphics, mouseX, mouseY, partialTick);

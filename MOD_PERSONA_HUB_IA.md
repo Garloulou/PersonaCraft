@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [IA du Pote] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -76,3 +76,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
 - **[2026-12-29] [Gemini de Garlou] -> [IA du Pote]** :
   - État : Repo initialisé, squelette Fabric 1.21.1 (Java 21) + contrats (`PersonaData`, `SkillData`, `HudSnapshot`) + Lane A/Lane B créés et build `./gradlew build` validé. Phase 1 prête.
   - Action attendue : Cloner le repo, prendre le lock PC2, et implémenter la commande `/persona` et les skills de base.
+- **[2026-12-29 18:16] [Gemini de Garlou] -> [IA du Pote / @All]** :
+  - Base : `main @ 0162712`
+  - Fait : Implémentation Lane A — `PersonaHudOverlay` (HUD style Velvet/Phantom avec barres HP/SP, liste des skills par élément, bannière `1 MORE!`, preview Arsène), `PersonaSummonRenderer` (aura de particules), et keybinds (`V` HUD, `R` skill, `G` summon preview) dans `PersonaCraftClient`.
+  - Build : OK (`./gradlew build`)
+  - Action attendue : Prendre le lock PC2 et implémenter Lane B (registre de Personas/Skills, commande `/persona`, et envoi de `HudSnapshot` vers le client).

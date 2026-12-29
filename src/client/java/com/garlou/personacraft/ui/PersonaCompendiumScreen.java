@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
  * Lane A (PC1 - UI & Client) Velvet Compendium showing Elements, Shadow Bestiary, and Awakenings.
  */
 public class PersonaCompendiumScreen extends Screen {
-	private static final int CARD_W = 330;
+	private static final int CARD_W = 356;
 	private static final int CARD_H = 200;
 
 	private final Screen parent;
@@ -63,11 +63,12 @@ public class PersonaCompendiumScreen extends Screen {
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H, 0xEE0D0F18);
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + 4, cardTop + CARD_H, 0xFF3A86FF);
 
-		String title = switch (this.tabIndex) {
-			case 1 -> "VELVET COMPENDIUM — SHADOW BESTIARY";
-			case 2 -> "VELVET COMPENDIUM — AWAKENINGS & TRIALS";
-			default -> "VELVET COMPENDIUM — ELEMENTS & ARCANA";
+		String currentTab = switch (this.tabIndex) {
+			case 1 -> Component.translatable("screen.personacraft.compendium.tab.bestiary").getString();
+			case 2 -> Component.translatable("screen.personacraft.compendium.tab.awakenings").getString();
+			default -> Component.translatable("screen.personacraft.compendium.tab.elements").getString();
 		};
+		String title = this.title.getString().toUpperCase() + " — " + currentTab.toUpperCase();
 		guiGraphics.drawString(this.font, title, cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
@@ -77,9 +78,12 @@ public class PersonaCompendiumScreen extends Screen {
 			default -> renderElementsAndArcana(guiGraphics);
 		}
 
-		// Technicals & Controls quick reference
-		guiGraphics.drawString(this.font, "TECH: FIRE->NUCLEAR | GLOW/LEV->PSYCHIC", cardLeft + 14, cardTop + CARD_H - 26, 0xFFFACC15, false);
-		guiGraphics.drawString(this.font, "[G] Summon [R] Skill [C] Cast [X] AllOut [B] Baton", cardLeft + 14, cardTop + CARD_H - 16, 0xFF64748B, false);
+		// Technicals & Controls quick reference (bounded left of Next Tab button)
+		int maxFooterW = CARD_W - 176;
+		String techText = this.font.plainSubstrByWidth("TECH: FIRE->NUCLEAR | GLOW/LEV->PSYCHIC", maxFooterW);
+		String keysText = this.font.plainSubstrByWidth("[G] Summon [R] Skill [C] Cast [X] AllOut [B] Baton", maxFooterW);
+		guiGraphics.drawString(this.font, techText, cardLeft + 14, cardTop + CARD_H - 26, 0xFFFACC15, false);
+		guiGraphics.drawString(this.font, keysText, cardLeft + 14, cardTop + CARD_H - 16, 0xFF64748B, false);
 
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 	}

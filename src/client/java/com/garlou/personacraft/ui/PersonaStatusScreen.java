@@ -44,7 +44,30 @@ public class PersonaStatusScreen extends Screen {
 					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.RESTORE, 0));
 				}
 			})
-				.bounds(cardLeft + 14, cardTop + 138, 62, 16)
+				.bounds(cardLeft + 14, cardTop + 138, 52, 16)
+				.build()
+		);
+
+		this.addRenderableWidget(
+			Button.builder(Component.translatable("screen.personacraft.status.awaken"), btn -> {
+				if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
+					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.AWAKEN, 0));
+				} else {
+					PersonaToastOverlay.push("AWAKENING", "Requires Level 10+ on Server", 0xFFFACC15);
+				}
+			})
+				.bounds(cardLeft + 70, cardTop + 138, 56, 16)
+				.build()
+		);
+
+		this.addRenderableWidget(
+			Button.builder(Component.translatable("screen.personacraft.status.trial"), btn -> {
+				if (this.minecraft != null && this.minecraft.player != null) {
+					this.minecraft.player.connection.sendCommand("persona challenge start");
+					this.onClose();
+				}
+			})
+				.bounds(cardLeft + 148, cardTop + 138, 64, 16)
 				.build()
 		);
 

@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 
 /**
  * Lane A (PC1 - UI & Client) Velvet Room / Persona Status & Skill Deck Screen.
@@ -45,6 +46,9 @@ public class PersonaStatusScreen extends Screen {
 				if (ClientPlayNetworking.canSend(PersonaActionPayload.TYPE)) {
 					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.RESTORE, 0));
 				}
+				if (this.minecraft != null && this.minecraft.player != null) {
+					this.minecraft.player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.55f, 1.35f);
+				}
 			})
 				.bounds(cardLeft + 14, cardTop + 138, 52, 16)
 				.build()
@@ -56,6 +60,9 @@ public class PersonaStatusScreen extends Screen {
 					ClientPlayNetworking.send(new PersonaActionPayload(PersonaActionPayload.Action.AWAKEN, 0));
 				} else {
 					PersonaToastOverlay.push("AWAKENING", "Requires Level 10+ on Server", 0xFFFACC15);
+				}
+				if (this.minecraft != null && this.minecraft.player != null) {
+					this.minecraft.player.playSound(SoundEvents.PLAYER_LEVELUP, 0.45f, 1.2f);
 				}
 			})
 				.bounds(cardLeft + 70, cardTop + 138, 56, 16)

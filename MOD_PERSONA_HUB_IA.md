@@ -5,10 +5,10 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Devin-PC-Chene] (ai/pc2-core) — Lane B
-- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Devin-PC-Chene] (ai/pc2-core) — Lane B
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
-- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)

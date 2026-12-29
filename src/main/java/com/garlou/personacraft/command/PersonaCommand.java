@@ -2,6 +2,7 @@ package com.garlou.personacraft.command;
 
 import com.garlou.personacraft.combat.CombatEngine;
 import com.garlou.personacraft.combat.ShadowEncounterManager;
+import com.garlou.personacraft.combat.VelvetChallengeManager;
 import com.garlou.personacraft.persona.Persona;
 import com.garlou.personacraft.persona.PersonaEvolutionRegistry;
 import com.garlou.personacraft.persona.PersonaFusionRegistry;
@@ -66,6 +67,13 @@ public final class PersonaCommand {
 				.executes(ctx -> awakenPersona(ctx.getSource())))
 			.then(Commands.literal("confidant")
 				.executes(ctx -> showConfidants(ctx.getSource())))
+			.then(Commands.literal("challenge")
+				.then(Commands.literal("start")
+					.executes(ctx -> startChallenge(ctx.getSource())))
+				.then(Commands.literal("stop")
+					.executes(ctx -> stopChallenge(ctx.getSource())))
+				.then(Commands.literal("status")
+					.executes(ctx -> statusChallenge(ctx.getSource()))))
 			.then(Commands.literal("xp")
 				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 10000))
 					.executes(ctx -> addXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
@@ -389,6 +397,34 @@ public final class PersonaCommand {
 		source.sendSuccess(() -> Component.literal(
 			String.format("§9[Velvet Room] §e%s + %s §f-> §b%s (Lv.%d) !", first, second, result.name(), state.getLevel())
 		), false);
+		return 1;
+	}
+
+	private static int startChallenge(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		return VelvetChallengeManager.startTrial(player) ? 1 : 0;
+	}
+
+	private static int stopChallenge(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		return VelvetChallengeManager.stopTrial(player) ? 1 : 0;
+	}
+
+	private static int statusChallenge(CommandSourceStack source) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		VelvetChallengeManager.showStatus(player);
 		return 1;
 	}
 }

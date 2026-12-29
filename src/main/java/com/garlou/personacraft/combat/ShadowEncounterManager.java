@@ -179,6 +179,7 @@ public final class ShadowEncounterManager {
 				);
 			}
 		} else if (isShadow) {
+			VelvetChallengeManager.onMobKilled(player, entity.getUUID());
 			int tier = 1;
 			if (entity.getTags().contains(SHADOW_TAG + "_tier_3")) {
 				tier = 3;

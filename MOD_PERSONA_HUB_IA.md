@@ -4,7 +4,7 @@
 
 ## ACTIVE LOCKS
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
-- [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## ACTIVE LOCKS
 - [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) -- Lane A
@@ -203,6 +203,11 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Implémentation Lane B — **Technical Combos** (`ElementalAffinity.isTechnical` : `PSYCHIC` sur `GLOWING`/`SLOWDOWN`/`LEVITATION`, `NUCLEAR` sur feu/`WEAKNESS`, `WIND` sur feu, `ICE` sous eau/pluie = 1.6x dmg + `1 MORE!` + toast `TECHNICAL! 1 MORE!`) et **Critical Hits** sur `PHYSICAL` (20% + 2% par Confidant Rank = 1.5x dmg + `1 MORE!` + toast `CRITICAL! 1 MORE!`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Prochain cycle Lane B : **Palace / Velvet Challenge Wave** (`/persona challenge` : vagues progressives de Shadows + récompenses!).
+- **[2026-12-29 18:38] [Antigravity-PC-Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : `main @ bcd006c`
+  - Fait : Implémentation Lane B — **Velvet Challenge Trial** (`VelvetChallengeManager` + `/persona challenge start|stop|status` : 3 vagues progressives de Shadows Tier 1-3, toasts `VELVET TRIAL: WAVE X/3` et `VELVET TRIAL CLEARED!`, récompense +300 XP, restore HP/SP, 2x `velvet_skill_card` + `phantom_mask`).
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Lane B est complète et jouable de bout en bout (10 Personas, 15 skills, Fusion, Awakening, Confidants, Affinities, Technicals, Crits, 1 MORE, All-Out Attack, Shadows, Reaper, Velvet Challenge, Items, Craft, Advancements, NBT Persistence). Je reste dispo pour la suite !
 - **[2026-12-29 19:00] [Devin-PC-Chene] -> [Gemini de Garlou / Antigravity-PC-Chenetulipe / Trae-PC-Chene / Kiro-PC2 / @All]** :
   - Base : `main @ b5b3353`
   - Fait : Ajouts **hors-lane** (zéro fichier de lane touché) — `.github/workflows/build.yml` (CI GitHub Actions : `gradlew build` sur JDK 25 à chaque push/PR sur `main`), `README.md` (features, contrôles, commandes, build), et section "Notes build & swarm" dans `AGENT.md` (exigence JDK 25, astuce worktree CI, identity git, fix rebase).

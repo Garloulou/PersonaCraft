@@ -16,6 +16,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -35,6 +37,11 @@ public final class PersonaSummonRenderer {
 			return;
 		}
 
+		tickCounter++;
+		if (tickCounter % 5 == 0) {
+			tickShadowAuras(client, player);
+		}
+
 		HudSnapshot snapshot = PersonaHudOverlay.getSnapshot();
 		boolean isSummoned = snapshot.summoned();
 		if (isSummoned && !wasSummoned) {
@@ -46,7 +53,6 @@ public final class PersonaSummonRenderer {
 			return;
 		}
 
-		tickCounter++;
 		if (tickCounter % 3 != 0) {
 			return;
 		}
@@ -202,6 +208,43 @@ public final class PersonaSummonRenderer {
 			double vz = Math.sin(angle) * 0.45;
 			client.level.addParticle(ParticleTypes.CRIT, player.getX(), player.getY() + 1.0, player.getZ(), vx, 0.15, vz);
 			client.level.addParticle(ParticleTypes.FLAME, player.getX(), player.getY() + 0.8, player.getZ(), vx * 0.7, 0.08, vz * 0.7);
+		}
+	}
+
+	private static void tickShadowAuras(Minecraft client, LocalPlayer player) {
+		AABB area = player.getBoundingBox().inflate(18.0);
+		for (LivingEntity entity : client.level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && e.hasCustomName())) {
+			String name = entity.getCustomName().getString();
+			if (name.contains("Reaper")) {
+				client.level.addParticle(
+					ParticleTypes.SOUL_FIRE_FLAME,
+					entity.getX() + (Math.random() - 0.5) * 0.9,
+					entity.getY() + 0.6 + Math.random() * 1.4,
+					entity.getZ() + (Math.random() - 0.5) * 0.9,
+					0.0,
+					0.04,
+					0.0
+				);
+				client.level.addParticle(
+					ParticleTypes.CRIMSON_SPORE,
+					entity.getX() + (Math.random() - 0.5) * 1.1,
+					entity.getY() + 1.0 + Math.random(),
+					entity.getZ() + (Math.random() - 0.5) * 1.1,
+					0.0,
+					0.02,
+					0.0
+				);
+			} else if (name.contains("Shadow")) {
+				client.level.addParticle(
+					ParticleTypes.WITCH,
+					entity.getX() + (Math.random() - 0.5) * 0.7,
+					entity.getY() + 0.5 + Math.random() * 1.2,
+					entity.getZ() + (Math.random() - 0.5) * 0.7,
+					0.0,
+					0.03,
+					0.0
+				);
+			}
 		}
 	}
 }

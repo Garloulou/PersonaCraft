@@ -218,16 +218,18 @@ public final class PersonaHudOverlay {
 		guiGraphics.drawString(font, label, x, y + 1, COLOR_TEXT_MAIN, false);
 		int barX = x + 18;
 		int barWidth = width - 54;
-		guiGraphics.fill(barX, y + 2, barX + barWidth, y + 8, COLOR_BAR_TRACK);
-
 		float ratio = max > 0 ? Math.clamp((float) value / max, 0.0f, 1.0f) : 0.0f;
+		boolean low = max > 0 && ratio <= 0.25f;
+		boolean pulse = low && ((System.currentTimeMillis() / 300L) % 2L) == 0L;
+		guiGraphics.fill(barX, y + 2, barX + barWidth, y + 8, pulse ? 0xFF4C1D24 : COLOR_BAR_TRACK);
+
 		int filled = Math.round(barWidth * ratio);
 		if (filled > 0) {
-			guiGraphics.fill(barX, y + 2, barX + filled, y + 8, fillColor);
+			guiGraphics.fill(barX, y + 2, barX + filled, y + 8, pulse ? COLOR_GOLD : fillColor);
 		}
 
 		String valText = value + "/" + max;
-		guiGraphics.drawString(font, valText, x + width - font.width(valText), y + 1, COLOR_TEXT_MAIN, false);
+		guiGraphics.drawString(font, valText, x + width - font.width(valText), y + 1, low ? COLOR_GOLD : COLOR_TEXT_MAIN, false);
 	}
 
 	public static int elementColor(Element element) {

@@ -59,6 +59,7 @@ public class PersonaEquipScreen extends Screen {
 			? PersonaHudOverlay.getSnapshot().activePersona().id()
 			: "";
 
+		Persona hoveredPersona = null;
 		for (int i = 0; i < Math.min(personas.size(), 10); i++) {
 			Persona p = personas.get(i);
 			int col = i % 2;
@@ -68,6 +69,9 @@ public class PersonaEquipScreen extends Screen {
 
 			boolean isActive = p.id().equals(activeId);
 			boolean hovered = mouseX >= cellX && mouseX <= cellX + COL_W && mouseY >= cellY && mouseY <= cellY + ROW_H;
+			if (hovered) {
+				hoveredPersona = p;
+			}
 
 			guiGraphics.fill(cellX, cellY, cellX + COL_W, cellY + ROW_H, isActive ? 0x55E63946 : (hovered ? 0x333A86FF : 0x44181B28));
 			if (isActive) {
@@ -83,6 +87,19 @@ public class PersonaEquipScreen extends Screen {
 				guiGraphics.fill(pipX, cellY + 5, pipX + 4, cellY + 12, PersonaHudOverlay.elementColor(skills.get(s).element()));
 				pipX -= 6;
 			}
+		}
+
+		if (hoveredPersona != null) {
+			StringBuilder sb = new StringBuilder();
+			for (int s = 0; s < hoveredPersona.skills().size(); s++) {
+				if (s > 0) {
+					sb.append(" • ");
+				}
+				sb.append(hoveredPersona.skills().get(s).name());
+			}
+			guiGraphics.drawString(this.font, sb.toString(), cardLeft + 14, cardTop + CARD_H - 22, 0xFF38BDF8, false);
+		} else {
+			guiGraphics.drawString(this.font, "Hover a Persona to inspect skills", cardLeft + 14, cardTop + CARD_H - 22, 0xFF64748B, false);
 		}
 
 		super.render(guiGraphics, mouseX, mouseY, partialTick);

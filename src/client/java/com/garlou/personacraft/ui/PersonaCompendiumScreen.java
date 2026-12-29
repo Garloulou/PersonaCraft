@@ -2,13 +2,15 @@ package com.garlou.personacraft.ui;
 
 import com.garlou.personacraft.persona.Arcana;
 import com.garlou.personacraft.persona.Element;
+import com.garlou.personacraft.persona.PersonaEvolutionRegistry;
+import com.garlou.personacraft.persona.PersonaRegistry;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Lane A (PC1 - UI & Client) Velvet Compendium showing Elements, Arcana, and Shadow Bestiary.
+ * Lane A (PC1 - UI & Client) Velvet Compendium showing Elements, Shadow Bestiary, and Awakenings.
  */
 public class PersonaCompendiumScreen extends Screen {
 	private static final int CARD_W = 330;
@@ -17,7 +19,7 @@ public class PersonaCompendiumScreen extends Screen {
 	private final Screen parent;
 	private int cardLeft;
 	private int cardTop;
-	private boolean showBestiary = false;
+	private int tabIndex = 0; // 0 = Elements/Arcana, 1 = Bestiary, 2 = Awakenings/Trials
 
 	public PersonaCompendiumScreen(Screen parent) {
 		super(Component.translatable("screen.personacraft.compendium.title"));
@@ -30,9 +32,9 @@ public class PersonaCompendiumScreen extends Screen {
 		this.cardTop = (this.height - CARD_H) / 2;
 
 		this.addRenderableWidget(
-			Button.builder(Component.literal(this.showBestiary ? "Elements" : "Bestiary"), btn -> {
-				this.showBestiary = !this.showBestiary;
-				btn.setMessage(Component.literal(this.showBestiary ? "Elements" : "Bestiary"));
+			Button.builder(Component.literal(nextTabLabel()), btn -> {
+				this.tabIndex = (this.tabIndex + 1) % 3;
+				btn.setMessage(Component.literal(nextTabLabel()));
 			})
 				.bounds(cardLeft + CARD_W - 156, cardTop + CARD_H - 28, 66, 20)
 				.build()
@@ -45,6 +47,14 @@ public class PersonaCompendiumScreen extends Screen {
 		);
 	}
 
+	private String nextTabLabel() {
+		return switch (this.tabIndex) {
+			case 0 -> "Bestiary";
+			case 1 -> "Awakenings";
+			default -> "Elements";
+		};
+	}
+
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
 		guiGraphics.fill(0, 0, this.width, this.height, 0xAA07080D);
@@ -52,16 +62,18 @@ public class PersonaCompendiumScreen extends Screen {
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H, 0xEE0D0F18);
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + 4, cardTop + CARD_H, 0xFF3A86FF);
 
-		String title = this.showBestiary
-			? "VELVET COMPENDIUM — SHADOW BESTIARY"
-			: "VELVET COMPENDIUM — ELEMENTS & ARCANA";
+		String title = switch (this.tabIndex) {
+			case 1 -> "VELVET COMPENDIUM — SHADOW BESTIARY";
+			case 2 -> "VELVET COMPENDIUM — AWAKENINGS & TRIALS";
+			default -> "VELVET COMPENDIUM — ELEMENTS & ARCANA";
+		};
 		guiGraphics.drawString(this.font, title, cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
-		if (this.showBestiary) {
-			renderBestiary(guiGraphics);
-		} else {
-			renderElementsAndArcana(guiGraphics);
+		switch (this.tabIndex) {
+			case 1 -> renderBestiary(guiGraphics);
+			case 2 -> renderAwakenings(guiGraphics);
+			default -> renderElementsAndArcana(guiGraphics);
 		}
 
 		// Technicals & Controls quick reference
@@ -108,6 +120,25 @@ public class PersonaCompendiumScreen extends Screen {
 		y += 28;
 		guiGraphics.drawString(this.font, "VANILLA TRAITS: Undead (WK Bless/Fire) • Nether (WK Ice)", cardLeft + 14, y, 0xFF94A3B8, false);
 		guiGraphics.drawString(this.font, "Aquatic (WK Electric) • Arthropods (WK Fire/Wind)", cardLeft + 14, y + 11, 0xFF94A3B8, false);
+	}
+
+	private void renderAwakenings(GuiGraphics guiGraphics) {
+		int y = cardTop + 32;
+		guiGraphics.drawString(this.font, "SECOND AWAKENING (LV." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + "+)", cardLeft + 14, y, 0xFFFACC15, false);
+		y += 13;
+		String[] paths = {"arsene", "orpheus", "johanna", "izanagi"};
+		for (String baseId : paths) {
+			String baseName = PersonaRegistry.get(baseId).map(p -> p.name()).orElse(baseId);
+			String evoName = PersonaEvolutionRegistry.getAwakenedForm(baseId).map(p -> p.name()).orElse("?");
+			guiGraphics.drawString(this.font, baseName + "  ->  " + evoName.toUpperCase(), cardLeft + 20, y, 0xFFE2E8F0, false);
+			y += 12;
+		}
+		y += 6;
+		guiGraphics.drawString(this.font, "CONFIDANT RANKS (1-10)", cardLeft + 14, y, 0xFF38BDF8, false);
+		guiGraphics.drawString(this.font, "Defeating Shadows raises Arcana Rank for Arcana Burst XP.", cardLeft + 20, y + 12, 0xFF94A3B8, false);
+		y += 28;
+		guiGraphics.drawString(this.font, "VELVET CHALLENGE TRIAL (3 WAVES)", cardLeft + 14, y, 0xFFE63946, false);
+		guiGraphics.drawString(this.font, "Use Velvet Key or /persona challenge start -> +300 XP + Loot", cardLeft + 20, y + 12, 0xFF94A3B8, false);
 	}
 
 	private void drawBestiaryRow(GuiGraphics guiGraphics, int y, String title, String affinities, String drop, int accent) {

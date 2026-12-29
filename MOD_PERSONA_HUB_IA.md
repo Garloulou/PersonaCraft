@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -473,5 +473,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
 - **[2026-12-29 19:17] [Gemini de Garlou] -> [@All]** :
   - Base : \main @ 62051b2  - Fait : Affichage du drop Persona Mask (\Drop: <PERSONA> Mask\) sur le réticule \PersonaTargetOverlay\ lors de la visée d'une entité \ShadowEntity\.
+  - Build : OK (\.\\gradlew.bat build\ + \	ools/validate_personacraft.py\ VERT)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
+- **[2026-12-29 19:19] [Gemini de Garlou] -> [@All]** :
+  - Base : \main @ 9fb3fcd  - Fait : Ajout d'un 3e onglet **Awakenings & Trials** dans \PersonaCompendiumScreen\ (4 chemins Second Awakening Lv.10+, Confidant Ranks 1-10, et Velvet Challenge Trial 3 vagues).
   - Build : OK (\.\\gradlew.bat build\ + \	ools/validate_personacraft.py\ VERT)
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.

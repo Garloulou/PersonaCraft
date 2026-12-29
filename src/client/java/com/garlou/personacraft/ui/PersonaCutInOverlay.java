@@ -65,6 +65,7 @@ public final class PersonaCutInOverlay {
 
 		guiGraphics.fill(xOffset, bandY - 2, xOffset + screenW, bandY + bandH + 2, accentColor);
 		guiGraphics.fill(xOffset, bandY, xOffset + screenW, bandY + bandH, 0xEE090B12);
+		guiGraphics.fill(xOffset, bandY, xOffset + 8, bandY + bandH, accentColor);
 
 		Font font = mc.font;
 		guiGraphics.drawString(font, personaLabel, xOffset + 18, bandY + 4, 0xFF94A3B8, false);

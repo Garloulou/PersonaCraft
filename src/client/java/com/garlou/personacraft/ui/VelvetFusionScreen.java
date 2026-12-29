@@ -56,6 +56,7 @@ public class VelvetFusionScreen extends Screen {
 		guiGraphics.drawString(this.font, "VELVET ROOM — PERSONA FUSION", cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
+		Persona hoveredResult = null;
 		int rowY = cardTop + 30;
 		for (int i = 0; i < Math.min(recipes.size(), 8); i++) {
 			FusionRecipe recipe = recipes.get(i);
@@ -65,6 +66,9 @@ public class VelvetFusionScreen extends Screen {
 			String first = PersonaRegistry.get(recipe.firstId()).map(Persona::name).orElse(recipe.firstId());
 			String second = PersonaRegistry.get(recipe.secondId()).map(Persona::name).orElse(recipe.secondId());
 			Persona result = PersonaRegistry.get(recipe.resultId()).orElse(null);
+			if (hovered && result != null) {
+				hoveredResult = result;
+			}
 			String resultName = result != null ? result.name() : recipe.resultId();
 
 			guiGraphics.drawString(this.font, first + " + " + second, cardLeft + 18, rowY + 3, 0xFFE2E8F0, false);
@@ -74,7 +78,18 @@ public class VelvetFusionScreen extends Screen {
 			rowY += 19;
 		}
 
-		guiGraphics.drawString(this.font, "Click a recipe to execute Velvet Fusion", cardLeft + 14, cardTop + CARD_H - 22, 0xFF94A3B8, false);
+		if (hoveredResult != null) {
+			StringBuilder sb = new StringBuilder(hoveredResult.arcana().name()).append(": ");
+			for (int s = 0; s < hoveredResult.skills().size(); s++) {
+				if (s > 0) {
+					sb.append(" • ");
+				}
+				sb.append(hoveredResult.skills().get(s).name());
+			}
+			guiGraphics.drawString(this.font, sb.toString(), cardLeft + 14, cardTop + CARD_H - 22, 0xFF38BDF8, false);
+		} else {
+			guiGraphics.drawString(this.font, "Click a recipe to execute Velvet Fusion", cardLeft + 14, cardTop + CARD_H - 22, 0xFF94A3B8, false);
+		}
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 	}
 

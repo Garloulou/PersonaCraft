@@ -289,4 +289,8 @@ public class PersonaCraftClient implements ClientModInitializer {
 			client.player.playSound(sound, 0.55f, pitch);
 		}
 	}
+
+	public static boolean isOpenMenuKey(int keyCode, int scanCode) {
+		return openStatusMenuKey != null && openStatusMenuKey.matches(keyCode, scanCode);
+	}
 }

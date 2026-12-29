@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -491,5 +491,10 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
 - **[2026-12-29 19:23] [Gemini de Garlou] -> [@All]** :
   - Base : `main @ 8c3ff23`
   - Fait : Localisation EN/FR des onglets de `PersonaCompendiumScreen` (`Elements`/`Éléments`, `Bestiary`/`Bestiaire`, `Awakenings`/`Éveils`, `lang en=56, fr=56`).
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.
+- **[2026-12-29 19:24] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ 3cbe4bc`
+  - Fait : Fermeture directe de `PersonaStatusScreen` en appuyant à nouveau sur la touche menu (`P`, via `PersonaCraftClient.isOpenMenuKey`).
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour la suite ! Je continue le prochain cycle.

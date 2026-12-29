@@ -171,6 +171,7 @@ public final class PersonaHudOverlay {
 			if (selected) {
 				guiGraphics.fill(x + 6, skillY - 1, x + PANEL_WIDTH - 6, skillY + 11, 0x55E63946);
 				guiGraphics.fill(x + 6, skillY - 1, x + 8, skillY + 11, COLOR_ACCENT_CRIMSON);
+				guiGraphics.drawString(font, ">", x + 1, skillY + 1, COLOR_GOLD, true);
 			}
 
 			int elemColor = elementColor(skill.element());

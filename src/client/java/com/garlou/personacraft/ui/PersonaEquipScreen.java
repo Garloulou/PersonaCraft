@@ -1,5 +1,6 @@
 package com.garlou.personacraft.ui;
 
+import com.garlou.personacraft.PersonaCraftClient;
 import com.garlou.personacraft.persona.Persona;
 import com.garlou.personacraft.persona.PersonaManagePayload;
 import com.garlou.personacraft.persona.PersonaManagePayload.Mode;
@@ -135,6 +136,15 @@ public class PersonaEquipScreen extends Screen {
 			}
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (PersonaCraftClient.isOpenMenuKey(keyCode, scanCode)) {
+			this.onClose();
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override

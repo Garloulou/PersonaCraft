@@ -1,5 +1,6 @@
 package com.garlou.personacraft.ui;
 
+import com.garlou.personacraft.PersonaCraftClient;
 import com.garlou.personacraft.persona.Arcana;
 import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.persona.PersonaEvolutionRegistry;
@@ -147,6 +148,15 @@ public class PersonaCompendiumScreen extends Screen {
 		guiGraphics.drawString(this.font, title, cardLeft + 22, y + 2, accent, true);
 		guiGraphics.drawString(this.font, drop, cardLeft + CARD_W - this.font.width(drop) - 18, y + 2, 0xFF38BDF8, false);
 		guiGraphics.drawString(this.font, affinities, cardLeft + 22, y + 12, 0xFFE2E8F0, false);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (PersonaCraftClient.isOpenMenuKey(keyCode, scanCode)) {
+			this.onClose();
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override

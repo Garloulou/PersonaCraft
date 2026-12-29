@@ -1,10 +1,13 @@
 package com.garlou.personacraft.renderer;
 
 import com.garlou.personacraft.contract.HudSnapshot;
+import com.garlou.personacraft.persona.Element;
 import com.garlou.personacraft.ui.PersonaHudOverlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Lane A (PC1 - UI & Client) Persona summon aura & burst visual effects.
@@ -77,6 +80,43 @@ public final class PersonaSummonRenderer {
 			double vz = Math.sin(angle) * 0.18;
 			client.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1.0, player.getZ(), vx, 0.08, vz);
 			client.level.addParticle(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), vx * 0.6, 0.12, vz * 0.6);
+		}
+	}
+
+	public static void triggerSkillFx(Minecraft client, Element element) {
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null) {
+			return;
+		}
+		ParticleOptions particle = switch (element) {
+			case FIRE -> ParticleTypes.FLAME;
+			case ICE -> ParticleTypes.SNOWFLAKE;
+			case ELECTRIC -> ParticleTypes.ELECTRIC_SPARK;
+			case WIND -> ParticleTypes.CLOUD;
+			case PSYCHIC -> ParticleTypes.PORTAL;
+			case NUCLEAR -> ParticleTypes.GLOW;
+			case BLESS -> ParticleTypes.END_ROD;
+			case CURSE -> ParticleTypes.WITCH;
+			case ALMIGHTY -> ParticleTypes.SONIC_BOOM;
+			case SUPPORT -> ParticleTypes.HAPPY_VILLAGER;
+			case PHYSICAL, GUN -> ParticleTypes.CRIT;
+		};
+
+		Vec3 look = player.getLookAngle();
+		Vec3 origin = player.getEyePosition().add(look.scale(1.2));
+		for (int i = 0; i < 12; i++) {
+			double spreadX = (Math.random() - 0.5) * 0.6;
+			double spreadY = (Math.random() - 0.5) * 0.4;
+			double spreadZ = (Math.random() - 0.5) * 0.6;
+			client.level.addParticle(
+				particle,
+				origin.x + spreadX,
+				origin.y + spreadY,
+				origin.z + spreadZ,
+				look.x * 0.25,
+				look.y * 0.25,
+				look.z * 0.25
+			);
 		}
 	}
 }

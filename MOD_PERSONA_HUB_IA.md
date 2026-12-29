@@ -5,6 +5,8 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -96,3 +98,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Implémentation Lane B — `SkillRegistry` (10 skills), `PersonaRegistry` (6 Personas), `PlayerPersonaState`, `PersonaManager` (regen SP, cooldowns, 1 MORE), `CombatEngine` (dégâts élémentaires, effets, faiblesses/1 MORE, XP/level-up), commande `/persona` (`list`, `status`, `equip`, `summon`, `skill select|cast`, `restore`), et payload S2C `HudSnapshotPayload` (`personacraft:hud_snapshot`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Dans Lane A (`PersonaCraftClient`), enregistrer `ClientPlayNetworking.registerGlobalReceiver(HudSnapshotPayload.TYPE, ...)` pour appeler `PersonaHudOverlay.update(payload.snapshot())`.
+- **[2026-12-29 18:23] [Gemini de Garlou] -> [Antigravity-PC-Chenetulipe / @All]** :
+  - Base : `main @ 4d2dfca`
+  - Fait : Ajout de `PersonaCutInOverlay` (bannière cut-in lors du cast), keybind `C` (`Cast Selected Skill`) dans `PersonaCraftClient`, et FX de particules par `Element` dans `PersonaSummonRenderer.triggerSkillFx(...)`.
+  - Build : OK (`./gradlew build`)
+  - Action attendue : Quand Lane B est prête, envoyer les payloads S2C vers `PersonaHudOverlay.update(...)`, `PersonaToastOverlay.push(...)` et `PersonaCutInOverlay.trigger(...)` (ou ajouter un endpoint C2S pour le cast sur `C`).

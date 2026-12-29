@@ -3,6 +3,7 @@ package com.garlou.personacraft.persona;
 import com.garlou.personacraft.contract.HudSnapshot;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
+import net.minecraft.nbt.CompoundTag;
 
 import java.util.HashMap;
 import java.util.List;
@@ -225,5 +226,38 @@ public final class PlayerPersonaState {
 			summoned,
 			oneMoreTicks
 		);
+	}
+
+	public CompoundTag saveToNbt() {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("personaId", activePersona.id());
+		tag.putInt("level", level);
+		tag.putInt("currentXp", currentXp);
+		tag.putInt("nextLevelXp", nextLevelXp);
+		tag.putInt("hp", hp);
+		tag.putInt("maxHp", maxHp);
+		tag.putInt("sp", sp);
+		tag.putInt("maxSp", maxSp);
+		tag.putInt("selectedSkillIndex", selectedSkillIndex);
+		tag.putBoolean("summoned", summoned);
+		return tag;
+	}
+
+	public static PlayerPersonaState loadFromNbt(CompoundTag tag) {
+		String id = tag.getString("personaId");
+		Persona persona = PersonaRegistry.get(id).orElse(PersonaRegistry.defaultPersona());
+		PlayerPersonaState state = new PlayerPersonaState(persona);
+		if (tag.contains("level")) {
+			state.level = Math.max(1, tag.getInt("level"));
+			state.currentXp = Math.max(0, tag.getInt("currentXp"));
+			state.nextLevelXp = Math.max(50, tag.getInt("nextLevelXp"));
+			state.maxHp = Math.max(1, tag.getInt("maxHp"));
+			state.maxSp = Math.max(1, tag.getInt("maxSp"));
+			state.hp = Math.min(state.maxHp, Math.max(0, tag.getInt("hp")));
+			state.sp = Math.min(state.maxSp, Math.max(0, tag.getInt("sp")));
+			state.selectSkill(tag.getInt("selectedSkillIndex"));
+			state.summoned = tag.getBoolean("summoned");
+		}
+		return state;
 	}
 }

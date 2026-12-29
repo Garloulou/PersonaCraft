@@ -35,9 +35,6 @@ public class PersonaCraft implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 			PersonaManager.syncToClient(handler.getPlayer())
 		);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-			PersonaManager.remove(handler.getPlayer().getUUID())
-		);
 
 		LOGGER.info("PersonaCraft initialized (Lane B - Core & Gameplay)");
 	}

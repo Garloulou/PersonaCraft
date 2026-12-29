@@ -7,21 +7,19 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
- * Central server-side manager for player Persona states, HUD synchronization, and C2S actions.
+ * Central server-side manager for player Persona states, persistence, HUD sync, and C2S actions.
  */
 public final class PersonaManager {
-	private static final Map<UUID, PlayerPersonaState> STATES = new ConcurrentHashMap<>();
-
 	private PersonaManager() {
 	}
 
 	public static PlayerPersonaState getOrCreate(ServerPlayer player) {
-		return STATES.computeIfAbsent(player.getUUID(), id -> new PlayerPersonaState(PersonaRegistry.defaultPersona()));
+		return PersonaSavedData.get(player.server).getOrCreate(player.getUUID());
+	}
+
+	public static void markDirty(ServerPlayer player) {
+		PersonaSavedData.get(player.server).setDirty();
 	}
 
 	public static void syncToClient(ServerPlayer player) {
@@ -44,14 +42,17 @@ public final class PersonaManager {
 			case CYCLE_SKILL -> {
 				int delta = payload.arg() == 0 ? 1 : payload.arg();
 				state.selectSkill(state.getSelectedSkillIndex() + delta);
+				markDirty(player);
 				syncToClient(player);
 			}
 			case SELECT_SKILL -> {
 				state.selectSkill(payload.arg());
+				markDirty(player);
 				syncToClient(player);
 			}
 			case TOGGLE_SUMMON -> {
 				state.setSummoned(!state.isSummoned());
+				markDirty(player);
 				syncToClient(player);
 				if (state.isSummoned()) {
 					sendToast(
@@ -64,6 +65,7 @@ public final class PersonaManager {
 			}
 			case RESTORE -> {
 				state.restoreAll();
+				markDirty(player);
 				syncToClient(player);
 				sendToast(player, "RESTORED!", "HP & SP au maximum", 0xFF4ADE80);
 			}
@@ -71,16 +73,14 @@ public final class PersonaManager {
 	}
 
 	public static void tickServer(MinecraftServer server) {
+		PersonaSavedData savedData = PersonaSavedData.get(server);
 		long gameTime = server.overworld().getGameTime();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			PlayerPersonaState state = getOrCreate(player);
+			PlayerPersonaState state = savedData.getOrCreate(player.getUUID());
 			if (state.tick(gameTime)) {
+				savedData.setDirty();
 				syncToClient(player);
 			}
 		}
-	}
-
-	public static void remove(UUID playerId) {
-		STATES.remove(playerId);
 	}
 }

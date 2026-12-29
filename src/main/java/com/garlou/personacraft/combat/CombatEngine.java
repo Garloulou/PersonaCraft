@@ -1,5 +1,6 @@
 package com.garlou.personacraft.combat;
 
+import com.garlou.personacraft.combat.ElementalAffinity.Affinity;
 import com.garlou.personacraft.contract.PersonaData;
 import com.garlou.personacraft.contract.SkillData;
 import com.garlou.personacraft.persona.Element;
@@ -102,16 +103,23 @@ public final class CombatEngine {
 			: List.of(primaryTarget);
 
 		boolean anyWeakness = false;
+		boolean anyNull = false;
+		boolean anyResist = false;
 		boolean anyKill = false;
 		float totalDamage = 0f;
 
 		for (LivingEntity target : targets) {
-			boolean weaknessHit = isWeakness(target, skill.element());
+			Affinity affinity = ElementalAffinity.evaluate(target, skill.element());
+			if (affinity == Affinity.NULL) {
+				anyNull = true;
+				level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.2f);
+				continue;
+			}
 			float baseDamage = skill.basePower() * 0.25f + state.getLevel() * 0.45f;
 			if (batonOneMore) {
 				baseDamage *= 1.25f;
 			}
-			float finalDamage = weaknessHit ? baseDamage * 1.5f : baseDamage;
+			float finalDamage = baseDamage * affinity.multiplier();
 			totalDamage += finalDamage;
 
 			if (skill.element() == Element.PHYSICAL) {
@@ -123,8 +131,10 @@ public final class CombatEngine {
 			applyElementEffect(target, player, skill.element());
 			spawnElementParticles(level, skill.element(), target.position().add(0, target.getBbHeight() * 0.6, 0));
 
-			if (weaknessHit) {
+			if (affinity == Affinity.WEAK) {
 				anyWeakness = true;
+			} else if (affinity == Affinity.RESIST) {
+				anyResist = true;
 			}
 			if (!target.isAlive()) {
 				anyKill = true;
@@ -133,7 +143,7 @@ public final class CombatEngine {
 
 		level.playSound(null, primaryTarget.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, anyWeakness ? 1.45f : 1.0f);
 
-		int xpGain = (anyKill ? 75 : 25) * targets.size();
+		int xpGain = anyNull && totalDamage == 0f ? 0 : (anyKill ? 75 : 25) * targets.size();
 		int levelsGained = state.addXp(xpGain);
 
 		if (anyWeakness || anyKill) {
@@ -154,6 +164,13 @@ public final class CombatEngine {
 				skill.name() + " -> " + primaryTarget.getName().getString(),
 				0xFFFACC15
 			);
+		} else if (anyNull && totalDamage == 0f) {
+			PersonaManager.sendToast(
+				player,
+				"NULL!",
+				primaryTarget.getName().getString() + " bloque " + skill.element(),
+				0xFF94A3B8
+			);
 		}
 
 		StringBuilder msg = new StringBuilder();
@@ -163,6 +180,10 @@ public final class CombatEngine {
 			totalDamage));
 		if (anyWeakness) {
 			msg.append(" §6[WEAK! 1 MORE!]");
+		} else if (anyNull && totalDamage == 0f) {
+			msg.append(" §7[NULL!]");
+		} else if (anyResist) {
+			msg.append(" §7[RESIST]");
 		} else if (anyKill) {
 			msg.append(" §6[1 MORE!]");
 		}
@@ -171,6 +192,7 @@ public final class CombatEngine {
 		}
 		player.sendSystemMessage(Component.literal(msg.toString()));
 
+		PersonaManager.markDirty(player);
 		PersonaManager.syncToClient(player);
 		return true;
 	}
@@ -202,16 +224,6 @@ public final class CombatEngine {
 			entity -> entity != player && entity.isAlive()
 		);
 		return list.isEmpty() ? List.of(center) : list;
-	}
-
-	private static boolean isWeakness(LivingEntity target, Element element) {
-		if (target.getType().is(EntityTypeTags.UNDEAD)) {
-			return element == Element.BLESS || element == Element.FIRE;
-		}
-		if (target.isSensitiveToWater()) {
-			return element == Element.ICE;
-		}
-		return false;
 	}
 
 	private static void applyElementEffect(LivingEntity target, ServerPlayer caster, Element element) {

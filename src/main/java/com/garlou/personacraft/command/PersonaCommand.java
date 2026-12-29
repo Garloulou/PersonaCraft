@@ -2,6 +2,7 @@ package com.garlou.personacraft.command;
 
 import com.garlou.personacraft.combat.CombatEngine;
 import com.garlou.personacraft.persona.Persona;
+import com.garlou.personacraft.persona.PersonaFusionRegistry;
 import com.garlou.personacraft.persona.PersonaManager;
 import com.garlou.personacraft.persona.PersonaRegistry;
 import com.garlou.personacraft.persona.PlayerPersonaState;
@@ -49,6 +50,18 @@ public final class PersonaCommand {
 			.then(Commands.literal("xp")
 				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 10000))
 					.executes(ctx -> addXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
+			.then(Commands.literal("fuse")
+				.then(Commands.literal("list")
+					.executes(ctx -> listFusions(ctx.getSource())))
+				.then(Commands.argument("first", StringArgumentType.word())
+					.suggests(PERSONA_SUGGESTIONS)
+					.then(Commands.argument("second", StringArgumentType.word())
+						.suggests(PERSONA_SUGGESTIONS)
+						.executes(ctx -> fusePersonas(
+							ctx.getSource(),
+							StringArgumentType.getString(ctx, "first"),
+							StringArgumentType.getString(ctx, "second")
+						)))))
 			.then(Commands.literal("equip")
 				.then(Commands.argument("id", StringArgumentType.word())
 					.suggests(PERSONA_SUGGESTIONS)
@@ -211,6 +224,44 @@ public final class PersonaCommand {
 		source.sendSuccess(() -> Component.literal(
 			String.format("§d[PersonaCraft] +%d XP (%s Lv.%d | %d/%d)",
 				amount, state.getActivePersona().name(), state.getLevel(), state.getCurrentXp(), state.getNextLevelXp())
+		), false);
+		return 1;
+	}
+
+	private static int listFusions(CommandSourceStack source) {
+		source.sendSuccess(() -> Component.literal("§9[Velvet Room] Recettes de fusion :"), false);
+		for (PersonaFusionRegistry.FusionRecipe recipe : PersonaFusionRegistry.allRecipes()) {
+			source.sendSuccess(() -> Component.literal(
+				String.format("§b- %s + %s -> §e%s", recipe.firstId(), recipe.secondId(), recipe.resultId())
+			), false);
+		}
+		return 1;
+	}
+
+	private static int fusePersonas(CommandSourceStack source, String first, String second) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		Persona result = PersonaFusionRegistry.fuse(first, second).orElse(null);
+		if (result == null) {
+			source.sendFailure(Component.literal("§c[Velvet Room] Fusion impossible : " + first + " + " + second));
+			return 0;
+		}
+		PlayerPersonaState state = PersonaManager.getOrCreate(player);
+		state.equip(result);
+		state.addXp(150);
+		PersonaManager.markDirty(player);
+		PersonaManager.syncToClient(player);
+		PersonaManager.sendToast(
+			player,
+			"VELVET FUSION!",
+			result.name() + " (Lv." + state.getLevel() + ")",
+			0xFF60A5FA
+		);
+		source.sendSuccess(() -> Component.literal(
+			String.format("§9[Velvet Room] §e%s + %s §f-> §b%s (Lv.%d) !", first, second, result.name(), state.getLevel())
 		), false);
 		return 1;
 	}

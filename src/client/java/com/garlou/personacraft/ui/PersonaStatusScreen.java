@@ -20,7 +20,7 @@ import net.minecraft.sounds.SoundEvents;
  */
 public class PersonaStatusScreen extends Screen {
 	private static final int CARD_W = 300;
-	private static final int CARD_H = 186;
+	private static final int CARD_H = 204;
 	private static final int COLOR_BG_OVERLAY = 0xAA07080D;
 	private static final int COLOR_CARD_BG = 0xEE0D0F18;
 	private static final int COLOR_BORDER = 0xFF283048;
@@ -51,7 +51,7 @@ public class PersonaStatusScreen extends Screen {
 					this.minecraft.player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.55f, 1.35f);
 				}
 			})
-				.bounds(cardLeft + 14, cardTop + 138, 52, 16)
+				.bounds(cardLeft + 14, cardTop + 154, 52, 16)
 				.build()
 		);
 
@@ -66,7 +66,7 @@ public class PersonaStatusScreen extends Screen {
 					this.minecraft.player.playSound(SoundEvents.PLAYER_LEVELUP, 0.45f, 1.2f);
 				}
 			})
-				.bounds(cardLeft + 70, cardTop + 138, 56, 16)
+				.bounds(cardLeft + 70, cardTop + 154, 56, 16)
 				.build()
 		);
 
@@ -77,7 +77,7 @@ public class PersonaStatusScreen extends Screen {
 					this.onClose();
 				}
 			})
-				.bounds(cardLeft + 148, cardTop + 138, 64, 16)
+				.bounds(cardLeft + 148, cardTop + 154, 64, 16)
 				.build()
 		);
 
@@ -132,7 +132,7 @@ public class PersonaStatusScreen extends Screen {
 
 		// Title bar
 		String modeBadge = PersonaHudOverlay.isLiveData() ? "LIVE" : "PREVIEW";
-		guiGraphics.drawString(this.font, "VELVET PERSONA STATUS", cardLeft + 14, cardTop + 10, COLOR_TEXT, true);
+		guiGraphics.drawString(this.font, this.title.getString().toUpperCase(), cardLeft + 14, cardTop + 10, COLOR_TEXT, true);
 		guiGraphics.drawString(this.font, modeBadge, cardLeft + CARD_W - this.font.width(modeBadge) - 12, cardTop + 10, COLOR_VELVET, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, COLOR_BORDER);
 
@@ -162,12 +162,12 @@ public class PersonaStatusScreen extends Screen {
 		guiGraphics.drawString(this.font, "SP: " + snapshot.sp() + " / " + snapshot.maxSp(), leftX, colY + 80, 0xFF38BDF8, false);
 
 		String stateText = snapshot.summoned() ? "STATE: SUMMONED" : "STATE: STANDBY";
-		guiGraphics.drawString(this.font, stateText, leftX, colY + 90, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
-		guiGraphics.drawString(this.font, arcanaTrait(persona.arcana()), leftX, colY + 100, COLOR_GOLD, false);
+		guiGraphics.drawString(this.font, stateText, leftX, colY + 89, snapshot.summoned() ? COLOR_VELVET : COLOR_MUTED, false);
+		guiGraphics.drawString(this.font, arcanaTrait(persona.arcana()), leftX, colY + 99, COLOR_GOLD, false);
 		PersonaEvolutionRegistry.getAwakenedForm(persona.id()).ifPresent(evo -> {
 			boolean ready = persona.level() >= PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL;
 			String evoText = "Awaken -> " + evo.name().toUpperCase() + " (Lv." + PersonaEvolutionRegistry.AWAKENING_MIN_LEVEL + ")";
-			guiGraphics.drawString(this.font, evoText, leftX, colY + 111, ready ? 0xFF4ADE80 : COLOR_MUTED, false);
+			guiGraphics.drawString(this.font, evoText, leftX, colY + 109, ready ? 0xFF4ADE80 : COLOR_MUTED, false);
 		});
 
 		// Vertical divider
@@ -210,7 +210,7 @@ public class PersonaStatusScreen extends Screen {
 			final SkillData targetSkill = hoveredSkill;
 			int power = SkillRegistry.get(targetSkill.id()).map(s -> s.basePower()).orElse(0);
 			String info = targetSkill.element().name() + " • PWR " + power + " • " + targetSkill.spCost() + " SP";
-			guiGraphics.drawString(this.font, info, rightX, cardTop + CARD_H - 50, COLOR_GOLD, false);
+			guiGraphics.drawString(this.font, info, rightX, cardTop + 140, COLOR_GOLD, false);
 		}
 
 		super.render(guiGraphics, mouseX, mouseY, partialTick);

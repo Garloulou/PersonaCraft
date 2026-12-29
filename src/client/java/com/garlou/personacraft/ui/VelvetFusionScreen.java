@@ -54,7 +54,8 @@ public class VelvetFusionScreen extends Screen {
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + CARD_W, cardTop + CARD_H, 0xEE0D0F18);
 		guiGraphics.fill(cardLeft, cardTop, cardLeft + 4, cardTop + CARD_H, 0xFF3A86FF);
 
-		guiGraphics.drawString(this.font, "VELVET ROOM — PERSONA FUSION", cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
+		String headerTitle = this.title.getString().toUpperCase() + " (" + recipes.size() + ")";
+		guiGraphics.drawString(this.font, headerTitle, cardLeft + 14, cardTop + 10, 0xFFF8FAFC, true);
 		guiGraphics.fill(cardLeft + 14, cardTop + 23, cardLeft + CARD_W - 14, cardTop + 24, 0xFF283048);
 
 		Persona hoveredResult = null;
@@ -74,7 +75,12 @@ public class VelvetFusionScreen extends Screen {
 
 			guiGraphics.drawString(this.font, first + " + " + second, cardLeft + 18, rowY + 3, 0xFFE2E8F0, false);
 			String arrowResult = "-> " + resultName.toUpperCase() + (result != null ? " (LV." + result.level() + ")" : "");
-			guiGraphics.drawString(this.font, arrowResult, cardLeft + CARD_W - this.font.width(arrowResult) - 18, rowY + 3, 0xFFFACC15, true);
+			int resultW = this.font.width(arrowResult);
+			if (result != null && !result.skills().isEmpty()) {
+				int pipX = cardLeft + CARD_W - resultW - 26;
+				guiGraphics.fill(pipX, rowY + 2, pipX + 4, rowY + 12, PersonaHudOverlay.elementColor(result.skills().get(0).element()));
+			}
+			guiGraphics.drawString(this.font, arrowResult, cardLeft + CARD_W - resultW - 18, rowY + 3, 0xFFFACC15, true);
 
 			rowY += 19;
 		}
@@ -87,7 +93,11 @@ public class VelvetFusionScreen extends Screen {
 				}
 				sb.append(hoveredResult.skills().get(s).name());
 			}
-			guiGraphics.drawString(this.font, sb.toString(), cardLeft + 14, cardTop + CARD_H - 22, 0xFF38BDF8, false);
+			String info = this.font.plainSubstrByWidth(sb.toString(), CARD_W - 106);
+			if (info.length() < sb.length() && info.length() > 1) {
+				info = info.substring(0, info.length() - 1) + "…";
+			}
+			guiGraphics.drawString(this.font, info, cardLeft + 14, cardTop + CARD_H - 22, 0xFF38BDF8, false);
 		} else {
 			guiGraphics.drawString(this.font, "Click a recipe to execute Velvet Fusion", cardLeft + 14, cardTop + CARD_H - 22, 0xFF94A3B8, false);
 		}

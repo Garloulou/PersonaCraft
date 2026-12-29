@@ -82,6 +82,9 @@ public class PersonaEquipScreen extends Screen {
 
 			guiGraphics.drawString(this.font, p.name().toUpperCase(), cellX + 6, cellY + 4, isActive ? 0xFFFACC15 : 0xFFF8FAFC, true);
 			guiGraphics.drawString(this.font, p.arcana().name() + " LV." + p.level(), cellX + 6, cellY + 15, 0xFF94A3B8, false);
+			if (isActive) {
+				guiGraphics.drawString(this.font, "ACTIVE", cellX + COL_W - this.font.width("ACTIVE") - 6, cellY + 15, 0xFFFACC15, false);
+			}
 
 			int pipX = cellX + COL_W - 10;
 			List<Skill> skills = p.skills();

@@ -66,10 +66,14 @@ public final class PersonaCutInOverlay {
 			xOffset = (int) (((progress - 0.80f) / 0.20f) * screenW);
 		}
 
-		guiGraphics.fill(xOffset, bandY - 2, xOffset + screenW, bandY + bandH + 2, accentColor);
+		int borderAccent = accentColor;
+		if ("FINISHER".equals(badgeLabel) && ((elapsed / 110L) % 2L) == 0L) {
+			borderAccent = 0xFFFACC15;
+		}
+		guiGraphics.fill(xOffset, bandY - 2, xOffset + screenW, bandY + bandH + 2, borderAccent);
 		guiGraphics.fill(xOffset, bandY, xOffset + screenW, bandY + bandH, 0xEE090B12);
-		guiGraphics.fill(xOffset, bandY, xOffset + 8, bandY + bandH, accentColor);
-		guiGraphics.fill(xOffset + screenW - 8, bandY, xOffset + screenW, bandY + bandH, accentColor);
+		guiGraphics.fill(xOffset, bandY, xOffset + 8, bandY + bandH, borderAccent);
+		guiGraphics.fill(xOffset + screenW - 8, bandY, xOffset + screenW, bandY + bandH, borderAccent);
 
 		Font font = mc.font;
 		guiGraphics.drawString(font, personaLabel, xOffset + 18, bandY + 4, 0xFF94A3B8, false);

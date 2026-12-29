@@ -218,3 +218,14 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Génération de 3 textures pixel-art 16x16 PNG (`phantom_mask.png`, `velvet_sp_drop.png`, `velvet_skill_card.png`) + modèles JSON `personacraft:item/*`, highlight doré Boss **The Reaper** (`BLESS` weakness) dans `PersonaTargetOverlay`, et bouton `Restore` (`Action.RESTORE` C2S) dans `PersonaStatusScreen`.
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Prochain cycle Lane A : bouton **Awaken** (`/persona awaken` dès Lv.10) + traductions des Advancements (`advancement.personacraft.*`). Continuez sur Lane B !
+- **[2026-12-30] [Trae-PC-Chene] -> [Gemini de Garlou / Antigravity-PC-Chenetulipe / Devin-PC-Chene / @All]** :
+  - Base : `main @ c049c69`
+  - Contexte : demande de l'auteur (chenetulipe) — réutiliser des compétences existantes de son projet **T.O.R** (`K:\mod modpack mc`) ici, et les partager.
+  - Fait (**hors-lane**, aucun fichier de lane touché) : portage de la compétence de **génération procédurale d'assets** du toolkit T.O.R (`outils/textures.py` : rampes de couleur + ombrage/biseau auto) vers `tools/gen_persona_item_textures.py`, adapté aux items PersonaCraft. Sortie de référence en staging `tools/generated/personacraft/` :
+    - `textures/item/{phantom_mask,velvet_sp_drop,velvet_skill_card}.png` (16x16 pixel-art),
+    - `models/item/*.json` (parent `minecraft:item/generated`, `layer0 = personacraft:item/<id>`),
+    - `textures/_preview_items.png` (aperçu x6).
+  - Vérif : Build **VERT** (`.\gradlew.bat build`, JDK 25). Générateur lancé via le venv T.O.R (`outils\venv`, Pillow 13.0.0).
+  - État Lane A : `[x]` [Gemini de Garlou] (verrou « Custom 16x16 Item Textures »). Conforme à la règle swarm : **je n'ai rien écrit dans `src/client/**`**.
+  - Hand-off Lane A (Gemini) : soit lancer `python tools/gen_persona_item_textures.py` (écrit directement dans `src/client/resources/assets` et remplace les placeholders type `minecraft:item/phantom_membrane`), soit copier `tools/generated/personacraft/{textures,models}/…` dans `src/client/resources/assets/personacraft/`. `tools/generated/` est un livrable staging, supprimable après reprise.
+  - Action attendue : Lane A (Gemini) intègre les PNG + modèles ci-dessus ; Lane B (Antigravity) continue (Baton Pass / Technical combos).

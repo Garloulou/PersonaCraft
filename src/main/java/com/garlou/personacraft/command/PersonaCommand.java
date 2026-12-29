@@ -1,6 +1,7 @@
 package com.garlou.personacraft.command;
 
 import com.garlou.personacraft.combat.CombatEngine;
+import com.garlou.personacraft.combat.ShadowEncounterManager;
 import com.garlou.personacraft.persona.Persona;
 import com.garlou.personacraft.persona.PersonaFusionRegistry;
 import com.garlou.personacraft.persona.PersonaManager;
@@ -49,6 +50,10 @@ public final class PersonaCommand {
 				.executes(ctx -> restore(ctx.getSource())))
 			.then(Commands.literal("allout")
 				.executes(ctx -> allOutAttack(ctx.getSource())))
+			.then(Commands.literal("shadow")
+				.executes(ctx -> spawnShadow(ctx.getSource(), 1))
+				.then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
+					.executes(ctx -> spawnShadow(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "tier")))))
 			.then(Commands.literal("xp")
 				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 10000))
 					.executes(ctx -> addXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
@@ -213,6 +218,16 @@ public final class PersonaCommand {
 			return 0;
 		}
 		return CombatEngine.performAllOutAttack(player) ? 1 : 0;
+	}
+
+	private static int spawnShadow(CommandSourceStack source, int tier) {
+		ServerPlayer player = source.getPlayer();
+		if (player == null) {
+			source.sendFailure(Component.literal("Commande réservée aux joueurs."));
+			return 0;
+		}
+		ShadowEncounterManager.spawnShadow(player, tier);
+		return 1;
 	}
 
 	private static int addXp(CommandSourceStack source, int amount) {

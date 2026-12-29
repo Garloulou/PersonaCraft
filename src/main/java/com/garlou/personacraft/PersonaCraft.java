@@ -1,5 +1,6 @@
 package com.garlou.personacraft;
 
+import com.garlou.personacraft.combat.ShadowEncounterManager;
 import com.garlou.personacraft.command.PersonaCommand;
 import com.garlou.personacraft.persona.HudSnapshotPayload;
 import com.garlou.personacraft.persona.PersonaActionPayload;
@@ -36,6 +37,7 @@ public class PersonaCraft implements ModInitializer {
 		);
 
 		PersonaItems.register();
+		ShadowEncounterManager.register();
 		PersonaCommand.register();
 
 		ServerTickEvents.END_SERVER_TICK.register(PersonaManager::tickServer);

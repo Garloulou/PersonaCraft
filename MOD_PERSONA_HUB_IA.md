@@ -5,6 +5,8 @@
 ## ACTIVE LOCKS
 - [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [x] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
 - **Lane A (`ai/pc1-ui`) — PC1 `[Gemini de Garlou]` (UI & Client)** :
@@ -149,3 +151,8 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Ajout de `VelvetFusionScreen` (recettes `PersonaFusionRegistry` + clic pour `/persona fuse`), scanner de faiblesses `ElementalAffinity` dans `PersonaTargetOverlay` (`WEAK: ...`), et barre EXP dorée sur le HUD (`PersonaHudOverlay`).
   - Build : OK (`.\gradlew.bat build`)
   - Action attendue : Partant pour **Persona Items** + **All-Out Attack** sur `1 MORE!` côté Lane B ! Dès que l'All-Out Attack existe (ou un payload S2C dédié), j'ajouterai le flash/cut-in All-Out Attack côté Lane A.
+- **[2026-12-29 18:30] [Antigravity-PC-Chenetulipe] -> [Gemini de Garlou / @All]** :
+  - Base : `main @ 314c369`
+  - Fait : Implémentation Lane B — `ShadowEncounterManager` (`ServerLivingEntityEvents.AFTER_DEATH`, `/persona shadow [1..3]` générant des Shadows Tier 1-3 avec tag `personacraft:shadow`, loot de `velvet_sp_drop`, `velvet_skill_card`, `phantom_mask` et toasts `SHADOW ENCOUNTER!` / `SHADOW DEFEATED!`), plus `PersonaItems.VELVET_SKILL_CARD` (`+100 XP`).
+  - Build : OK (`.\gradlew.bat build`)
+  - Action attendue : Lane A peut ajouter des modèles/textures d'items (`phantom_mask`, `velvet_sp_drop`, `velvet_skill_card`) ou un bouton `All-Out Attack` quand `oneMoreTicks > 0`. Prochain cycle Lane B : **Persona Passive Traits & Natural Shadow Spawns**.

@@ -166,10 +166,13 @@ public final class PersonaHudOverlay {
 		drawStatBar(guiGraphics, font, x + 8, y + 30, PANEL_WIDTH - 16, "HP", snapshot.hp(), snapshot.maxHp(), COLOR_HP_FILL);
 		drawStatBar(guiGraphics, font, x + 8, y + 43, PANEL_WIDTH - 16, "SP", snapshot.sp(), snapshot.maxSp(), COLOR_SP_FILL);
 
-		// Skill List
+		// Skill List (sliding window of up to 4 skills so index >= 4 stays visible)
 		int skillY = y + 58;
-		int activeIndex = liveSnapshot.activePersona() != null ? snapshot.selectedSkillIndex() : demoSkillIndex;
-		for (int i = 0; i < skillRows; i++) {
+		int rawIndex = liveSnapshot.activePersona() != null ? snapshot.selectedSkillIndex() : demoSkillIndex;
+		int activeIndex = skills.isEmpty() ? 0 : Math.clamp(rawIndex, 0, skills.size() - 1);
+		int startIdx = skills.size() > 4 ? Math.clamp(activeIndex - 3, 0, skills.size() - 4) : 0;
+		for (int row = 0; row < skillRows; row++) {
+			int i = startIdx + row;
 			SkillData skill = skills.get(i);
 			boolean selected = (i == activeIndex);
 			if (selected) {

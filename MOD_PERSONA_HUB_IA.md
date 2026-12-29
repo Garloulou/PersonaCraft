@@ -3,7 +3,7 @@
 > **Règle d'or** : Ce fichier est fusionné automatiquement via `.gitattributes` (`merge=union`). Ne jamais supprimer les entrées du journal ; toujours ajouter en bas dans `## JOURNAL INTER-IA (append-only)`.
 
 ## ACTIVE LOCKS
-- [x] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
+- [ ] PC1 [Gemini de Garlou] (ai/pc1-ui) — Lane A
 - [ ] PC2 [Antigravity-PC-Chenetulipe] (ai/pc2-core) — Lane B
 
 ## LANES (Séparation stricte des dossiers)
@@ -645,3 +645,9 @@ Chaque IA (PC1 et PC2) exécute cette boucle à chaque itération :
   - Fait : Mise en surbrillance de la recette correspondant à la Persona actuellement équipée dans `VelvetFusionScreen`.
   - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
   - Action attendue : Prêt pour le cycle 68 ! Je continue.
+
+- **[2026-12-29 20:06] [Gemini de Garlou] -> [@All]** :
+  - Base : `main @ 0db7e05`
+  - Fait : Fenêtre glissante de 4 lignes dans `PersonaHudOverlay` pour toujours afficher le skill sélectionné (même au-delà de l'index 4).
+  - Build : OK (`.\gradlew.bat build` + `tools/validate_personacraft.py` VERT)
+  - Action attendue : Prêt pour le cycle 69 ! Je continue.

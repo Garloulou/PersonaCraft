@@ -1,24 +1,25 @@
 package com.garlou.personacraft;
 
-import com.garlou.personacraft.combat.ShadowEncounterManager;
+import com.garlou.personacraft.combat.CombatEngine;
+import com.garlou.personacraft.combat.ShadowBall;
 import com.garlou.personacraft.command.PersonaCommand;
-import com.garlou.personacraft.entity.ShadowEntity;
-import com.garlou.personacraft.entity.ShadowLootHandler;
-import com.garlou.personacraft.entity.ShadowRegistry;
-import com.garlou.personacraft.item.PersonaMaskRegistry;
-import com.garlou.personacraft.persona.HudSnapshotPayload;
-import com.garlou.personacraft.persona.PersonaActionPayload;
-import com.garlou.personacraft.persona.PersonaItems;
-import com.garlou.personacraft.persona.PersonaManagePayload;
-import com.garlou.personacraft.persona.PersonaManager;
-import com.garlou.personacraft.persona.SkillCutInPayload;
-import com.garlou.personacraft.persona.ToastPayload;
+import com.garlou.personacraft.entity.ShadowMob;
+import com.garlou.personacraft.net.Net;
+import com.garlou.personacraft.persona.PersonaService;
+import com.garlou.personacraft.persona.PlayerPersona;
+import com.garlou.personacraft.registry.ModEffects;
+import com.garlou.personacraft.registry.ModEntities;
+import com.garlou.personacraft.registry.ModItems;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.monster.Enemy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,42 +27,39 @@ public class PersonaCraft implements ModInitializer {
 	public static final String MOD_ID = "personacraft";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+	}
+
 	@Override
 	public void onInitialize() {
-		// Network payloads
-		PayloadTypeRegistry.playS2C().register(HudSnapshotPayload.TYPE, HudSnapshotPayload.STREAM_CODEC);
-		PayloadTypeRegistry.playS2C().register(ToastPayload.TYPE, ToastPayload.STREAM_CODEC);
-		PayloadTypeRegistry.playS2C().register(SkillCutInPayload.TYPE, SkillCutInPayload.STREAM_CODEC);
-		PayloadTypeRegistry.playC2S().register(PersonaActionPayload.TYPE, PersonaActionPayload.STREAM_CODEC);
-		PayloadTypeRegistry.playC2S().register(PersonaManagePayload.TYPE, PersonaManagePayload.STREAM_CODEC);
+		ModEffects.register();
+		ModEntities.register();
+		ModItems.register();
+		Net.register();
 
-		ServerPlayNetworking.registerGlobalReceiver(PersonaActionPayload.TYPE, (payload, context) ->
-			context.server().execute(() -> PersonaManager.handleAction(context.player(), payload))
-		);
-		ServerPlayNetworking.registerGlobalReceiver(PersonaManagePayload.TYPE, (payload, context) ->
-			context.server().execute(() -> PersonaManager.handleManage(context.player(), payload))
-		);
-
-		// Shadow entities (must run before attribute registration)
-		ShadowRegistry.register();
-		FabricDefaultAttributeRegistry.register(ShadowRegistry.SHADOW_BERITH, ShadowEntity.createBaseAttributes());
-		FabricDefaultAttributeRegistry.register(ShadowRegistry.SHADOW_AIGLE,  ShadowEntity.createBaseAttributes());
-		FabricDefaultAttributeRegistry.register(ShadowRegistry.SHADOW_BLACK,  ShadowEntity.createBaseAttributes());
-		ShadowLootHandler.register();
-
-		// Items
-		PersonaItems.register();
-		PersonaMaskRegistry.register();
-
-		// World/combat
-		ShadowEncounterManager.register();
-		PersonaCommand.register();
-
-		ServerTickEvents.END_SERVER_TICK.register(PersonaManager::tickServer);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-			PersonaManager.syncToClient(handler.getPlayer())
-		);
-
-		LOGGER.info("PersonaCraft initialized (Lane B - Core & Gameplay)");
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> PersonaCommand.register(dispatcher));
+		ServerTickEvents.END_SERVER_TICK.register(PersonaService::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			CombatEngine.clear();
+			ShadowBall.clear();
+		});
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			// Les durées et l'entité invoquée ne survivent pas à une reconnexion.
+			PlayerPersona state = PersonaService.state(handler.player);
+			state.cooldownEnd.clear();
+			state.encoreEnd = 0;
+			state.finaleLock = 0;
+			state.finaleReady = false;
+			state.actorId = -1;
+			PersonaService.sync(handler.player);
+		});
+		ServerPlayerEvents.AFTER_RESPAWN.register((before, after, alive) -> PersonaService.sync(after));
+		// Le crédit de mort couvre aussi les brûlures : un ennemi qui meurt du feu d'un skill rapporte bien son XP.
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof Enemy && entity.getKillCredit() instanceof ServerPlayer player) {
+				PersonaService.addXp(player, entity instanceof ShadowMob shadow ? (shadow.isBoss() ? 120 : 30) : 8);
+			}
+		});
 	}
 }

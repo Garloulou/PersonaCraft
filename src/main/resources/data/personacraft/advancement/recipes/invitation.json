@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:amethyst_shard"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "personacraft:invitation"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has",
+      "known"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "personacraft:invitation"
+    ]
+  }
+}

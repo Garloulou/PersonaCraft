@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Referential integrity check
-        run: python tools/validate_personacraft.py
+        run: python tools/validate.py
 
   build:
     runs-on: ubuntu-latest
@@ -33,4 +33,4 @@ jobs:
 
       - name: Build
         # `bash gradlew` : gradlew n'est pas marqué exécutable dans l'index git
-        run: bash gradlew build --stacktrace
+        run: bash gradlew build compileShowcaseJava --stacktrace

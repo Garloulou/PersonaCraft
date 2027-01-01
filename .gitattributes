@@ -1,1 +1,3 @@
 MOD_PERSONA_HUB_IA.md merge=union
+*.sh text eol=lf
+gradlew text eol=lf

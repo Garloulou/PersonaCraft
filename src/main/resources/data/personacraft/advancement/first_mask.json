@@ -1,0 +1,20 @@
+{
+  "parent": "personacraft:awakening",
+  "display": {
+    "icon": {
+      "id": "personacraft:mask_rimeling"
+    },
+    "title": {
+      "translate": "advancement.personacraft.first_mask"
+    },
+    "description": {
+      "translate": "advancement.personacraft.first_mask.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

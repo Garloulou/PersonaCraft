@@ -1,16 +1,25 @@
 {
   "display": {
-    "icon": { "id": "personacraft:phantom_mask" },
-    "title": "PersonaCraft: The Velvet Room",
-    "description": "Awaken your inner Persona and face the Shadows",
-    "background": "minecraft:textures/block/blue_terracotta.png",
+    "icon": {
+      "id": "personacraft:blank_mask"
+    },
+    "title": {
+      "translate": "advancement.personacraft.root"
+    },
+    "description": {
+      "translate": "advancement.personacraft.root.desc"
+    },
     "frame": "task",
-    "show_toast": false,
-    "announce_to_chat": false
+    "background": "minecraft:textures/block/purple_terracotta.png"
   },
   "criteria": {
-    "tick": {
+    "done": {
       "trigger": "minecraft:tick"
     }
+  },
+  "rewards": {
+    "recipes": [
+      "personacraft:blank_mask"
+    ]
   }
 }

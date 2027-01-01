@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "personacraft_showcase",
+  "version": "1.0.0",
+  "name": "PersonaCraft Showcase",
+  "environment": "client",
+  "entrypoints": { "client": ["com.garlou.personacraft.showcase.Showcase"] },
+  "depends": { "personacraft": "*" }
+}

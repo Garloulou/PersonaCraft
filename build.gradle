@@ -24,6 +24,31 @@ loom {
 	}
 }
 
+// Banc d'essai : joue au mod tout seul, vérifie les règles et prend des captures (./gradlew runShowcaseCombat runShowcaseProgress).
+// N'est jamais inclus dans le jar publié.
+sourceSets {
+	showcase {
+		compileClasspath += sourceSets.main.output + sourceSets.client.output + sourceSets.client.compileClasspath
+		runtimeClasspath += sourceSets.main.output + sourceSets.client.output + sourceSets.client.runtimeClasspath
+	}
+}
+
+loom {
+	runs {
+		["combat", "progress"].each { part ->
+			create("showcase" + part.capitalize()) {
+				client()
+				name = "Showcase " + part
+				source sourceSets.showcase
+				runDir = "run/showcase-" + part
+				property "showcase.part", part
+				vmArg "-Xmx1G"
+				programArgs "--width", "1280", "--height", "720"
+			}
+		}
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()

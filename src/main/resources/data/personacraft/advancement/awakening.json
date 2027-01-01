@@ -1,0 +1,20 @@
+{
+  "parent": "personacraft:root",
+  "display": {
+    "icon": {
+      "id": "personacraft:mask_vesper"
+    },
+    "title": {
+      "translate": "advancement.personacraft.awakening"
+    },
+    "description": {
+      "translate": "advancement.personacraft.awakening.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

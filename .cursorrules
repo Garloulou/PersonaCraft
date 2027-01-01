@@ -1,8 +1,1 @@
-# PersonaCraft Multi-AI Rules (Fabric 1.21.1 / Java 21)
-Always read MOD_PERSONA_HUB_IA.md before starting work.
-
-- PC1 (ai/pc1-ui): Lane A only (src/client/java/com/garlou/personacraft/...).
-- PC2 (ai/pc2-core): Lane B only (src/main/java/com/garlou/personacraft/...).
-- Never break shared contracts in com.garlou.personacraft.contract (PersonaData, SkillData, HudSnapshot) without logging in MOD_PERSONA_HUB_IA.md.
-- Autonomous loop: SYNC (git fetch) -> LOCK -> CODE (in lane) -> ./gradlew build (mandatory) -> COMMIT + MERGE main + PUSH -> UNLOCK & HAND-OFF in MOD_PERSONA_HUB_IA.md.
-- Append-only rule: never delete lines from ## JOURNAL INTER-IA (append-only).
+Lis et applique AGENTS.md à la racine du dépôt : il fait autorité.

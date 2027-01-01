@@ -1,26 +1,31 @@
 {
-	"schemaVersion": 1,
-	"id": "personacraft",
-	"version": "${version}",
-	"name": "PersonaCraft",
-	"description": "Persona-inspired RPG combat, Personas, Skills, and Velvet HUD for Fabric 1.21.1.",
-	"authors": [
-		"Garlou"
-	],
-	"license": "MIT",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"com.garlou.personacraft.PersonaCraft"
-		],
-		"client": [
-			"com.garlou.personacraft.PersonaCraftClient"
-		]
-	},
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~1.21.1",
-		"java": ">=21",
-		"fabric-api": "*"
-	}
+  "schemaVersion": 1,
+  "id": "personacraft",
+  "version": "${version}",
+  "name": "PersonaCraft",
+  "description": "Éveille ton double masqué, exploite les faiblesses des Ombres et achève-les d'un Grand Final.",
+  "authors": [
+    "Garlou",
+    "chenetulipe"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.garlou.personacraft.PersonaCraft"
+    ],
+    "client": [
+      "com.garlou.personacraft.client.PersonaCraftClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "icon": "assets/personacraft/icon.png",
+  "mixins": [
+    "personacraft.mixins.json"
+  ]
 }
